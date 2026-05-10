@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+// Read target page from URL before anything else loads
+(function(){
+  var m = location.search.match(/[?&]p=([^&]+)/);
+  if(m) window._GOTO = decodeURIComponent(m[1]);
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SONNE — Construction Intelligence Platform</title>
@@ -2044,15 +2051,12 @@ async function sendChat() {
 // Build registry on load
 buildRegistry();
 
-// ── Cover page module navigation ──
-// Reads the target tab stored by the cover page before navigating here
-(function(){
-  var pg = sessionStorage.getItem('goto');
-  if(!pg) return;
-  sessionStorage.removeItem('goto');
-  var item = document.querySelector('.nav-item[data-page="' + pg + '"]');
-  if(item) nav(item);
-})();
+// Navigate to module from cover page URL parameter
+if(window._GOTO){
+  var _item = document.querySelector('.nav-item[data-page="'+window._GOTO+'"]');
+  if(_item) nav(_item);
+  window._GOTO = null;
+}
 </script>
 </body>
 </html>
