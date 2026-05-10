@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SONNE — Construction Intelligence Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;
+  --surface:#ffffff;
+  --panel:#f7f8fa;
+  --card:#ffffff;
+  --border:#e2e6ed;
+  --border2:#cdd3dc;
+  --amber:#d97706;
+  --amber2:#f59e0b;
+  --amber-dim:#fef3c7;
+  --cyan:#0891b2;
+  --cyan-dim:#e0f7fa;
+  --green:#059669;
+  --green-dim:#d1fae5;
+  --red:#dc2626;
+  --red-dim:#fee2e2;
+  --purple:#7c3aed;
+  --text:#111827;
+  --text2:#374151;
+  --text3:#9ca3af;
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+#sidebar{
+  width:220px;min-width:220px;background:var(--surface);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:10;
+}
+.logo{padding:20px 18px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{font-family:var(--mono);font-size:17px;font-weight:700;color:var(--amber);letter-spacing:-.5px}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+.nav-section{padding:16px 0 4px;flex:1}
+.nav-label{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);padding:0 18px 8px;font-family:var(--mono)}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 18px;cursor:pointer;
+  border-left:2px solid transparent;transition:all .15s;font-size:13px;font-weight:400;color:var(--text2);
+  position:relative;
+}
+.nav-item:hover{background:rgba(245,158,11,.05);color:var(--text)}
+.nav-item.active{background:rgba(245,158,11,.08);border-left-color:var(--amber);color:var(--amber)}
+.nav-icon{width:16px;height:16px;flex-shrink:0;opacity:.7}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{
+  margin-left:auto;font-family:var(--mono);font-size:9px;padding:2px 5px;
+  border-radius:3px;background:var(--red-dim);color:var(--red);
+}
+.nav-badge.ok{background:var(--green-dim);color:var(--green)}
+.status-bar{padding:14px 18px;border-top:1px solid var(--border)}
+.status-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--text3);margin-bottom:6px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot.live{background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite}
+.dot.warn{background:var(--amber)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* MAIN */
+#main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{
+  height:50px;background:var(--surface);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0;
+}
+.topbar-title{font-family:var(--mono);font-size:13px;color:var(--text);font-weight:700;letter-spacing:-.3px}
+.topbar-path{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.chip{
+  font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:3px;
+  border:1px solid var(--border2);color:var(--text2);
+}
+.chip.live{border-color:var(--green);color:var(--green);background:var(--green-dim)}
+.ts{font-family:var(--mono);font-size:11px;color:var(--text3)}
+#content{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;padding:20px 24px;display:none}
+.page.active{display:block}
+
+/* GRID UTILS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
+.card-header{
+  padding:11px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--text2)}
+.card-body{padding:16px}
+.section-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:12px}
+
+/* STAT CARDS */
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:6px;padding:14px}
+.stat-label{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:6px;font-family:var(--mono)}
+.stat-val{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--amber);line-height:1}
+.stat-sub{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* FEED VIEWER */
+.feed-container{position:relative;background:#e8ecf0;border-radius:6px;overflow:hidden}
+.feed-overlay{position:absolute;inset:0;pointer-events:none}
+.scan-line{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,rgba(34,211,238,.3),transparent);
+  animation:scan 3s linear infinite;top:0;
+}
+@keyframes scan{0%{top:0}100%{top:100%}}
+.corner{position:absolute;width:16px;height:16px;border-color:var(--amber);border-style:solid;opacity:.7}
+.corner.tl{top:8px;left:8px;border-width:2px 0 0 2px}
+.corner.tr{top:8px;right:8px;border-width:2px 2px 0 0}
+.corner.bl{bottom:8px;left:8px;border-width:0 0 2px 2px}
+.corner.br{bottom:8px;right:8px;border-width:0 2px 2px 0}
+.feed-label{
+  position:absolute;bottom:10px;left:12px;font-family:var(--mono);font-size:9px;
+  color:var(--cyan);background:rgba(255,255,255,.82);padding:2px 6px;border-radius:2px;
+}
+.feed-ts{
+  position:absolute;top:10px;right:12px;font-family:var(--mono);font-size:9px;
+  color:var(--amber);background:rgba(255,255,255,.82);padding:2px 6px;border-radius:2px;
+}
+
+/* BIM VIEWER */
+.bim-canvas{position:relative;background:#e8ecf0;border-radius:6px;overflow:hidden}
+.bim-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(8,145,178,.1) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(8,145,178,.1) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* CLASH */
+.clash-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  border-radius:6px;margin-bottom:8px;background:var(--panel);border:1px solid var(--border);
+  cursor:pointer;transition:border-color .15s;
+}
+.clash-item:hover{border-color:var(--border2)}
+.clash-sev{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sev-high{background:var(--red)}
+.sev-med{background:var(--amber)}
+.sev-low{background:var(--green)}
+.clash-info{flex:1}
+.clash-name{font-size:13px;font-weight:500;color:var(--text)}
+.clash-loc{font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px}
+.clash-tag{
+  font-size:9px;font-family:var(--mono);padding:2px 6px;border-radius:3px;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.tag-high{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.tag-med{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.tag-low{background:var(--green-dim);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+
+/* GANTT */
+.gantt-row{display:flex;align-items:center;margin-bottom:6px;gap:0}
+.gantt-label{width:180px;min-width:180px;font-size:12px;color:var(--text2);padding-right:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gantt-track{flex:1;height:22px;background:var(--panel);border-radius:4px;position:relative;overflow:hidden}
+.gantt-bar{height:100%;position:absolute;border-radius:4px;top:0}
+.bar-plan{background:var(--border2);opacity:.6}
+.bar-actual{background:var(--amber);opacity:.85}
+.bar-late{background:var(--red);opacity:.85}
+.bar-done{background:var(--green);opacity:.85}
+.gantt-pct{font-family:var(--mono);font-size:9px;position:absolute;right:6px;top:50%;transform:translateY(-50%);color:#fff;opacity:.9}
+.gantt-header{display:flex;margin-bottom:4px;gap:0}
+.gantt-header-label{width:180px;min-width:180px}
+.gantt-months{flex:1;display:flex}
+.gantt-month{font-size:9px;color:var(--text3);font-family:var(--mono);text-align:left;flex:1;padding-left:2px}
+
+/* VEHICLE */
+.vehicle-row{
+  display:flex;align-items:center;gap:12px;padding:10px 14px;
+  border-radius:6px;margin-bottom:8px;background:var(--panel);border:1px solid var(--border);
+}
+.vehicle-icon{
+  width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.vehicle-info{flex:1}
+.vehicle-name{font-size:13px;font-weight:500;color:var(--text)}
+.vehicle-detail{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+.vehicle-status{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:3px;white-space:nowrap}
+.vs-arrived{background:var(--green-dim);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.vs-enroute{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+.vs-scheduled{background:rgba(30,35,41,1);color:var(--text3);border:1px solid var(--border)}
+
+/* GAUGE */
+.gauge-wrap{text-align:center}
+.gauge-svg{display:block;margin:0 auto}
+.gauge-val{font-family:var(--mono);font-size:20px;font-weight:700;margin-top:4px}
+.gauge-unit{font-size:11px;color:var(--text3);margin-top:2px}
+.env-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)}
+.env-row:last-child{border-bottom:none}
+.env-label{font-size:12px;color:var(--text2);width:120px}
+.env-bar-wrap{flex:1;height:8px;background:var(--panel);border-radius:4px;overflow:hidden}
+.env-bar{height:100%;border-radius:4px;transition:width .5s}
+.env-val{font-family:var(--mono);font-size:11px;color:var(--text);width:60px;text-align:right}
+.env-status{font-family:var(--mono);font-size:9px;padding:2px 5px;border-radius:2px;width:48px;text-align:center}
+
+/* TIMELINE */
+.timeline{position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:var(--border)}
+.tl-item{position:relative;margin-bottom:16px}
+.tl-dot{
+  position:absolute;left:-24px;top:3px;width:12px;height:12px;border-radius:50%;
+  border:2px solid var(--border);background:var(--panel);
+}
+.tl-dot.done{border-color:var(--green);background:var(--green)}
+.tl-dot.active{border-color:var(--amber);background:var(--amber);box-shadow:0 0 8px var(--amber)}
+.tl-dot.pending{border-color:var(--border2)}
+.tl-title{font-size:13px;font-weight:500;color:var(--text)}
+.tl-detail{font-size:11px;color:var(--text3);margin-top:2px;font-family:var(--mono)}
+
+/* PROGRESS BAR */
+.prog-wrap{margin-bottom:14px}
+.prog-top{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-name{font-size:12px;color:var(--text2)}
+.prog-pct{font-family:var(--mono);font-size:11px;color:var(--amber)}
+.prog-track{height:6px;background:var(--panel);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;border-radius:3px;background:var(--amber);transition:width .5s}
+.prog-fill.done{background:var(--green)}
+.prog-fill.late{background:var(--red)}
+
+/* SCAN COMPARISON */
+.compare-wrap{position:relative;border-radius:6px;overflow:hidden;cursor:col-resize;user-select:none}
+.compare-before,.compare-after{position:absolute;inset:0}
+.compare-after{clip-path:inset(0 50% 0 0)}
+.compare-divider{
+  position:absolute;top:0;bottom:0;left:50%;width:2px;background:var(--amber);
+  transform:translateX(-50%);z-index:5;
+}
+.compare-handle{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:28px;height:28px;background:var(--amber);border-radius:50%;z-index:6;
+  display:flex;align-items:center;justify-content:center;
+}
+.compare-label{
+  position:absolute;bottom:8px;font-family:var(--mono);font-size:9px;padding:2px 6px;
+  border-radius:2px;background:rgba(255,255,255,.82);z-index:7;
+}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/* ROBOT FEED SIMULATION */
+.robot-feed{width:100%;aspect-ratio:16/9;position:relative;background:#000;border-radius:6px;overflow:hidden}
+.robot-feed canvas{position:absolute;inset:0;width:100%;height:100%}
+
+/* SPLIT LAYOUT */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 130px)}
+.split-pane{overflow:hidden;display:flex;flex-direction:column;gap:0}
+
+/* TABS */
+.tabs{display:flex;gap:0;margin-bottom:16px;border-bottom:1px solid var(--border)}
+.tab{
+  padding:8px 16px;font-size:12px;font-family:var(--mono);cursor:pointer;
+  color:var(--text3);border-bottom:2px solid transparent;transition:all .15s;
+  text-transform:uppercase;letter-spacing:.5px;
+}
+.tab.active{color:var(--amber);border-bottom-color:var(--amber)}
+.tab:hover{color:var(--text)}
+
+/* ANNOTATION */
+.annot{
+  position:absolute;display:flex;align-items:center;gap:5px;
+  font-family:var(--mono);font-size:9px;color:var(--red);
+  background:rgba(13,15,17,.85);border:1px solid rgba(239,68,68,.3);
+  padding:3px 7px;border-radius:3px;pointer-events:none;
+}
+.annot::before{
+  content:'';width:6px;height:6px;border-radius:50%;background:var(--red);
+  flex-shrink:0;animation:pulse 1.5s infinite;
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="logo" style="display:flex;align-items:center;gap:11px;padding:13px 18px 13px">
+    <svg width="46" height="46" viewBox="0 0 46 46" xmlns="http://www.w3.org/2000/svg" style="flex-shrink:0;filter:drop-shadow(0 2px 6px rgba(245,158,11,.35))">
+      <defs>
+        <radialGradient id="sg1" cx="38%" cy="32%" r="70%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="35%" stop-color="#fde047"/>
+          <stop offset="70%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#d97706"/>
+        </radialGradient>
+        <radialGradient id="sg2" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fef08a" stop-opacity="0.6"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="sg3" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.25"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="1.2" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <!-- Outer slow halo -->
+      <circle cx="23" cy="23" r="21" fill="url(#sg3)" style="animation:halo 3.5s ease-in-out infinite"/>
+
+      <!-- Rotating outer rays (long, tapered) -->
+      <g style="transform-origin:23px 23px;animation:raysOuter 12s linear infinite">
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(0   23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(45  23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(90  23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(135 23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(180 23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(225 23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(270 23 23)"/>
+        <ellipse cx="23" cy="4.5"  rx="1.5" ry="3.5" fill="#f59e0b" opacity="0.55" transform="rotate(315 23 23)"/>
+      </g>
+
+      <!-- Rotating inner rays (shorter, counter-rotate) -->
+      <g style="transform-origin:23px 23px;animation:raysInner 8s linear infinite reverse">
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(22.5  23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(67.5  23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(112.5 23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(157.5 23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(202.5 23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(247.5 23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(292.5 23 23)"/>
+        <ellipse cx="23" cy="7"  rx="1.1" ry="2.5" fill="#fcd34d" opacity="0.7" transform="rotate(337.5 23 23)"/>
+      </g>
+
+      <!-- Glow ring -->
+      <circle cx="23" cy="23" r="13.5" fill="url(#sg2)" style="animation:halo 3.5s ease-in-out infinite 0.3s"/>
+
+      <!-- Main body -->
+      <circle cx="23" cy="23" r="10.5" fill="url(#sg1)" filter="url(#glow)" style="animation:pulse 3s ease-in-out infinite"/>
+
+      <!-- Specular highlight -->
+      <ellipse cx="20" cy="19.5" rx="3.2" ry="2" fill="white" opacity="0.28" style="animation:pulse 3s ease-in-out infinite"/>
+
+      <!-- Subtle inner ring detail -->
+      <circle cx="23" cy="23" r="10.5" fill="none" stroke="#fde68a" stroke-width="0.6" opacity="0.4"/>
+    </svg>
+
+    <div>
+      <div class="logo-mark" style="font-size:16px;letter-spacing:.5px">SONNE</div>
+      <div class="logo-sub" style="letter-spacing:2.5px">Construction Intelligence</div>
+    </div>
+  </div>
+  <style>
+    @keyframes raysOuter { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes raysInner { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.06)} }
+    @keyframes halo   { 0%,100%{opacity:.7} 50%{opacity:1} }
+  </style>
+  <div class="nav-section">
+    <div class="nav-label">Modules</div>
+    <div class="nav-item active" data-page="site-checker" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      Site Checker
+      <span class="nav-badge ok">LIVE</span>
+    </div>
+    <div class="nav-item" data-page="clash" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+      Clash Prediction
+      <span class="nav-badge">8</span>
+    </div>
+    <div class="nav-item" data-page="asbuilt" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M6.429 9.75L2.25 12l4.179 2.25m0-4.5l5.571 3 5.571-3m-11.142 0L2.25 7.5 12 2.25l9.75 5.25-4.179 2.25m0 0L21.75 12l-4.179 2.25m0 0l4.179 2.25L12 21.75 2.25 16.5l4.179-2.25m11.142 0l-5.571 3-5.571-3"/></svg>
+      As Built
+    </div>
+    <div class="nav-item" data-page="progress" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+      Progress Tracking
+    </div>
+    <div class="nav-item" data-page="vehicles" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 01-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 00-3.213-9.193 2.056 2.056 0 00-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 00-10.026 0 1.106 1.106 0 00-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/></svg>
+      Vehicle Schedules
+    </div>
+    <div class="nav-item" data-page="conditions" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/></svg>
+      Site Conditions
+    </div>
+    <div class="nav-item" data-page="building" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z"/></svg>
+      Building Registry
+    </div>
+    <div class="nav-item" data-page="assistant" onclick="nav(this)">
+      <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"/></svg>
+      AI Assistant
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="status-item"><div class="dot live"></div>3 Robots Online</div>
+    <div class="status-item"><div class="dot warn"></div>Weather: Overcast 18°C</div>
+    <div class="status-item" style="color:var(--text3)">Updated 09:41 AM</div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<div id="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">SITE CHECKER</div>
+    <div class="topbar-path" id="page-path" style="color:var(--text3);font-size:11px">UNIVERSITY BUILDING — WEIMAR · FLOORS 1–3</div>
+    <div class="topbar-right">
+      <div class="chip live">● LIVE</div>
+      <div class="chip">REVISION 14</div>
+      <div class="ts" id="clock">09:41:22</div>
+    </div>
+  </div>
+  <div id="content">
+
+    <!-- ==================== SITE CHECKER ==================== -->
+    <div class="page active" id="page-site-checker">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 100px)">
+
+        <!-- LEFT: Robot Feed -->
+        <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+
+          <!-- Camera card — fills remaining space -->
+          <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+            <div class="card-header" style="flex-shrink:0">
+              <span class="card-title">Robot Cam — Unit R03</span>
+              <div style="display:flex;gap:8px;align-items:center">
+                <input type="file" id="photoFileInput" accept="image/*" style="display:none">
+                <button id="uploadPhotoBtn" style="font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:3px;border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer">📷 Photo</button>
+                <span class="chip live">● REC</span>
+                <span class="chip">30 FPS</span>
+              </div>
+            </div>
+            <!-- Feed fills card -->
+            <div style="flex:1;min-height:0;position:relative;overflow:hidden">
+              <div class="robot-feed" id="robotFeed" style="height:100%;aspect-ratio:unset">
+                <img id="sitePhoto" src="SITE_IMAGE.jpeg" alt="Site View"
+                  style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1;border-radius:0;z-index:0;">
+                <canvas id="feedCanvas" style="z-index:1;position:absolute;inset:0;width:100%;height:100%"></canvas>
+                <div class="feed-overlay" style="z-index:2">
+                  <div class="scan-line"></div>
+                  <div class="corner tl"></div><div class="corner tr"></div>
+                  <div class="corner bl"></div><div class="corner br"></div>
+                  <div class="feed-ts" id="feedTs">09:41:22.034</div>
+                  <div class="feed-label">R03 // LEVEL 08 — GRID C4</div>
+                  <div class="annot" style="top:28%;left:38%">REBAR GAP DETECTED</div>
+                  <div class="annot" style="bottom:30%;right:20%;color:var(--amber);border-color:rgba(245,158,11,.3)"><span style="background:var(--amber)"></span>FORMWORK CHECK</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alerts + Robot status in one compact row -->
+          <div style="display:grid;grid-template-columns:1fr auto;gap:10px;flex-shrink:0">
+            <div class="card">
+              <div class="card-header" style="padding:8px 14px">
+                <span class="card-title">Live Alerts</span>
+                <span class="chip" style="background:var(--red-dim);color:var(--red);border-color:rgba(239,68,68,.3)">3 Active</span>
+              </div>
+              <div style="padding:0 14px">
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+                  <div style="width:6px;height:6px;border-radius:50%;background:var(--red);flex-shrink:0;animation:pulse 1.5s infinite"></div>
+                  <div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Rebar spacing deviation — L8, Grid C4</div><div style="font-size:9px;color:var(--text3);font-family:var(--mono)">R03 · 09:39:14 · CRITICAL</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+                  <div style="width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0"></div>
+                  <div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Formwork alignment ±8mm — L7, Grid B2</div><div style="font-size:9px;color:var(--text3);font-family:var(--mono)">R01 · 09:35:52 · WARNING</div></div>
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;padding:6px 0">
+                  <div style="width:6px;height:6px;border-radius:50%;background:var(--amber);flex-shrink:0"></div>
+                  <div style="flex:1;min-width:0"><div style="font-size:11px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Concrete pour rate below spec — L8 East</div><div style="font-size:9px;color:var(--text3);font-family:var(--mono)">R02 · 09:28:07 · WARNING</div></div>
+                </div>
+              </div>
+            </div>
+            <!-- Robot status column -->
+            <div style="display:flex;flex-direction:column;gap:6px;min-width:100px">
+              <div class="stat" style="padding:8px 10px;flex:1"><div class="stat-label" style="font-size:8px">R01</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--green)">ACTIVE</div><div style="font-size:9px;color:var(--text3)">L07 — B2</div></div>
+              <div class="stat" style="padding:8px 10px;flex:1"><div class="stat-label" style="font-size:8px">R02</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--green)">ACTIVE</div><div style="font-size:9px;color:var(--text3)">L08 — D1</div></div>
+              <div class="stat" style="padding:8px 10px;flex:1;border-color:rgba(245,158,11,.3)"><div class="stat-label" style="font-size:8px">R03</div><div style="font-family:var(--mono);font-size:11px;font-weight:700;color:var(--amber)">ALERT</div><div style="font-size:9px;color:var(--text3)">L08 — C4</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: BIM Panel -->
+        <div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+
+          <!-- BIM card — fills remaining space -->
+          <div class="card" style="flex:1;min-height:0;display:flex;flex-direction:column">
+            <div class="card-header" style="flex-shrink:0">
+              <span class="card-title">BIM Model — Level 08 · Grid C4</span>
+              <div style="display:flex;gap:8px">
+                <span class="chip">IFC 2x3</span>
+                <span class="chip live">SYNCED</span>
+              </div>
+            </div>
+            <div style="flex:1;min-height:0;position:relative;overflow:hidden;border-radius:0 0 8px 8px">
+              <div class="bim-grid" style="position:absolute;inset:0;z-index:0"></div>
+              <!-- BIM screenshot — replace src with your BIM screenshot filename -->
+              <img src="BIM_image.jpeg" alt="BIM Model"
+                style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.88;z-index:1;">
+              <canvas id="bimCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"></canvas>
+              <div style="position:absolute;bottom:10px;left:12px;font-family:var(--mono);font-size:9px;color:var(--cyan);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:2px;z-index:3">IFC MODEL · REV 14 · Δ SITE SCAN</div>
+              <div style="position:absolute;bottom:10px;right:12px;font-family:var(--mono);font-size:9px;color:var(--amber);background:rgba(255,255,255,.85);padding:2px 8px;border-radius:2px;z-index:3">⚠ 3 DEVIATIONS FLAGGED</div>
+              <div style="position:absolute;top:10px;left:12px;font-family:var(--mono);font-size:9px;color:var(--text2);background:rgba(255,255,255,.82);padding:2px 8px;border-radius:2px;z-index:3">MATCHING VIEW: R03 CAM</div>
+            </div>
+          </div>
+
+          <!-- Deviation Table compact -->
+          <div class="card" style="flex-shrink:0">
+            <div class="card-header" style="padding:8px 14px"><span class="card-title">Site vs BIM Deviations</span></div>
+            <div class="card-body" style="padding:0">
+              <table style="width:100%;font-size:11px;border-collapse:collapse">
+                <thead>
+                  <tr style="border-bottom:1px solid var(--border)">
+                    <th style="text-align:left;padding:6px 14px;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400">Element</th>
+                    <th style="text-align:left;padding:6px 14px;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400">Plan</th>
+                    <th style="text-align:left;padding:6px 14px;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400">Actual</th>
+                    <th style="text-align:left;padding:6px 14px;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400">Delta</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 14px;color:var(--text)">Column C4-L8</td><td style="padding:6px 14px;color:var(--text3);font-family:var(--mono)">300mm</td><td style="padding:6px 14px;color:var(--text3);font-family:var(--mono)">292mm</td><td style="padding:6px 14px;color:var(--red);font-family:var(--mono)">-8mm ⚠</td></tr>
+                  <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 14px;color:var(--text)">Slab L7-East</td><td style="padding:6px 14px;color:var(--text3);font-family:var(--mono)">200mm</td><td style="padding:6px 14px;color:var(--text3);font-family:var(--mono)">203mm</td><td style="padding:6px 14px;color:var(--green);font-family:var(--mono)">+3mm ✓</td></tr>
+                  <tr><td style="padding:6px 14px;color:var(--text)">Beam B2-L8</td><td style="padding:6px 14px;color:var(--text3);font-family:var(--mono)">450mm</td><td style="padding:6px 14px;color:var(--text3);font-family:var(--mono)">458mm</td><td style="padding:6px 14px;color:var(--amber);font-family:var(--mono)">+8mm !</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== CLASH PREDICTION ==================== -->
+    <div class="page" id="page-clash">
+      <div style="display:grid;grid-template-columns:420px 1fr;gap:16px;height:calc(100vh - 160px)">
+        <div style="overflow-y:auto;padding-right:4px">
+          <div style="display:flex;gap:12px;margin-bottom:16px">
+            <div class="stat" style="flex:1"><div class="stat-label">Critical</div><div class="stat-val" style="color:var(--red)">4</div></div>
+            <div class="stat" style="flex:1"><div class="stat-label">Medium</div><div class="stat-val">4</div></div>
+            <div class="stat" style="flex:1"><div class="stat-label">Resolved</div><div class="stat-val" style="color:var(--green)">12</div></div>
+          </div>
+          <div class="section-title">Active Clashes</div>
+          <div class="clash-item" onclick="selectClash(this,7)" style="border-color:rgba(239,68,68,.35)">
+            <div class="clash-sev sev-high" style="animation:pulse 1.2s infinite"></div>
+            <div class="clash-info"><div class="clash-name">Duct Misplaced — MEP Conflict</div><div class="clash-loc">Floor 02 · Grid C3 · Supply Duct / Structural Beam</div></div>
+            <span class="clash-tag tag-high">CRITICAL</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,0)">
+            <div class="clash-sev sev-high"></div>
+            <div class="clash-info"><div class="clash-name">MEP vs Structural Beam</div><div class="clash-loc">Level 09 · Grid D3–D4 · Ductwork / Beam B-09</div></div>
+            <span class="clash-tag tag-high">CRITICAL</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,1)">
+            <div class="clash-sev sev-high"></div>
+            <div class="clash-info"><div class="clash-name">Pipe vs Rebar Cage</div><div class="clash-loc">Level 08 · Grid C2 · Plumbing / Rebar RC-08C</div></div>
+            <span class="clash-tag tag-high">CRITICAL</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,2)">
+            <div class="clash-sev sev-high"></div>
+            <div class="clash-info"><div class="clash-name">Fire Suppression vs Column</div><div class="clash-loc">Level 11 · Grid B5 · Sprinkler Main / Col C-11B</div></div>
+            <span class="clash-tag tag-high">CRITICAL</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,3)">
+            <div class="clash-sev sev-med"></div>
+            <div class="clash-info"><div class="clash-name">Cable Tray vs HVAC Duct</div><div class="clash-loc">Level 06 · Grid A1 · E&I Tray / Supply Duct S06</div></div>
+            <span class="clash-tag tag-med">MEDIUM</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,4)">
+            <div class="clash-sev sev-med"></div>
+            <div class="clash-info"><div class="clash-name">Drainage Pipe vs Foundation</div><div class="clash-loc">Level B1 · Grid F2 · Drain-12 / Pad FP-B1F</div></div>
+            <span class="clash-tag tag-med">MEDIUM</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,5)">
+            <div class="clash-sev sev-med"></div>
+            <div class="clash-info"><div class="clash-name">Stairwell vs Slab Opening</div><div class="clash-loc">Level 04 · Grid E3 · Stair-ST04 / Opening OP-04E</div></div>
+            <span class="clash-tag tag-med">MEDIUM</span>
+          </div>
+          <div class="clash-item" onclick="selectClash(this,6)">
+            <div class="clash-sev sev-med"></div>
+            <div class="clash-info"><div class="clash-name">Lift Shaft vs Utilities</div><div class="clash-loc">Level 02–14 · Core A · Shaft LS-A / Conduit C02</div></div>
+            <span class="clash-tag tag-med">MEDIUM</span>
+          </div>
+        </div>
+        <!-- BIM Clash View -->
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title" id="clashTitle">Select Clash to View in Model</span>
+            <span class="chip" id="clashSev">—</span>
+          </div>
+          <div class="card-body" style="padding:12px;height:calc(100% - 42px)">
+            <div class="bim-canvas" style="height:100%;position:relative;background:#e8ecf0">
+              <img src="Clash.jpeg" alt="Clash View"
+                style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.95;z-index:0;">
+              <svg style="position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <circle cx="63" cy="57" r="5" fill="rgba(239,68,68,0.1)" stroke="#ef4444" stroke-width="0.8">
+                  <animate attributeName="r" values="4;9;4" dur="2s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0.9;0.1;0.9" dur="2s" repeatCount="indefinite"/>
+                </circle>
+              </svg>
+              <div class="bim-grid" style="position:absolute;inset:0;z-index:1;pointer-events:none"></div>
+              <div style="position:absolute;top:8px;left:8px;width:14px;height:14px;border-top:2px solid rgba(245,158,11,.7);border-left:2px solid rgba(245,158,11,.7);z-index:3;pointer-events:none"></div>
+              <div style="position:absolute;top:8px;right:8px;width:14px;height:14px;border-top:2px solid rgba(245,158,11,.7);border-right:2px solid rgba(245,158,11,.7);z-index:3;pointer-events:none"></div>
+              <div style="position:absolute;bottom:8px;left:8px;width:14px;height:14px;border-bottom:2px solid rgba(245,158,11,.7);border-left:2px solid rgba(245,158,11,.7);z-index:3;pointer-events:none"></div>
+              <div style="position:absolute;bottom:8px;right:8px;width:14px;height:14px;border-bottom:2px solid rgba(245,158,11,.7);border-right:2px solid rgba(245,158,11,.7);z-index:3;pointer-events:none"></div>
+              <div id="clashInfo" style="position:absolute;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,.92);border:1px solid var(--border);border-radius:6px;padding:12px;display:none;z-index:4">
+                <div style="font-family:var(--mono);font-size:10px;color:var(--text3);margin-bottom:6px">CLASH DETAIL</div>
+                <div id="clashDetailText" style="font-size:13px;color:var(--text)"></div>
+                <div id="clashDetailSub" style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:4px"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== AS BUILT ==================== -->
+    <div class="page" id="page-asbuilt">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 160px)">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;gap:12px">
+            <div class="stat" style="flex:1"><div class="stat-label">Scan Coverage</div><div class="stat-val">87%</div><div class="stat-sub">Floors 1–19 complete</div></div>
+            <div class="stat" style="flex:1"><div class="stat-label">Conformance</div><div class="stat-val" style="color:var(--green)">94.2%</div><div class="stat-sub">±5mm tolerance</div></div>
+            <div class="stat" style="flex:1"><div class="stat-label">Deviations</div><div class="stat-val" style="color:var(--red)">11</div><div class="stat-sub">3 critical</div></div>
+          </div>
+          <div class="card" style="flex:1">
+            <div class="card-header"><span class="card-title">BIM vs Point Cloud — Level 08</span><span class="chip">DRAG TO COMPARE</span></div>
+            <div class="card-body" style="padding:12px">
+              <div class="compare-wrap" id="compareWrap" style="height:340px">
+                <!-- LEFT: BIM side — image + cyan planned column overlays -->
+                <div class="compare-before" style="background:#e8ecf0;position:absolute;inset:0">
+                  <img src="ASBUILT_IMAGE.jpeg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center">
+                  <!-- BIM overlay: planned column positions in cyan, slight blue tint -->
+                  <div style="position:absolute;inset:0;background:rgba(8,145,178,0.08)"></div>
+                  <canvas id="bimCompCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"></canvas>
+                  <div style="position:absolute;top:8px;left:10px;font-family:var(--mono);font-size:9px;color:#0891b2;background:rgba(255,255,255,.88);padding:2px 8px;border-radius:2px;z-index:3;border:1px solid rgba(8,145,178,.3)">BIM — DESIGN INTENT</div>
+                </div>
+                <!-- RIGHT: Site scan — same image + amber deviation markers -->
+                <div class="compare-after" id="compareAfter" style="position:absolute;inset:0;clip-path:inset(0 50% 0 0)">
+                  <img src="ASBUILT_IMAGE.jpeg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center">
+                  <!-- Scan overlay: slight warm tint -->
+                  <div style="position:absolute;inset:0;background:rgba(217,119,6,0.06)"></div>
+                  <canvas id="scanCompCanvas" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"></canvas>
+                  <div style="position:absolute;top:8px;right:10px;font-family:var(--mono);font-size:9px;color:#d97706;background:rgba(255,255,255,.88);padding:2px 8px;border-radius:2px;z-index:3;border:1px solid rgba(217,119,6,.3)">SITE SCAN — AS BUILT</div>
+                </div>
+                <div class="compare-divider" id="compareDivider"></div>
+                <div class="compare-handle" id="compareHandle">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Floor Coverage Status</span></div>
+            <div class="card-body" style="padding:12px">
+              <div style="display:flex;gap:4px;flex-wrap:wrap">
+                <!-- Floor chips -->
+                <script>
+                  const floorStates=[...Array(22)].map((_,i)=>{const f=i+1;if(f<=16)return 'done';if(f<=19)return 'partial';return 'pending'});
+                  document.write(floorStates.map((s,i)=>{
+                    const col=s==='done'?'var(--green)':s==='partial'?'var(--amber)':'var(--text3)';
+                    const bg=s==='done'?'var(--green-dim)':s==='partial'?'var(--amber-dim)':'var(--panel)';
+                    return `<div style="width:38px;height:28px;border-radius:4px;background:${bg};border:1px solid ${col};display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:${col}">L${i+1}</div>`;
+                  }).join(''));
+                </script>
+              </div>
+              <div style="display:flex;gap:16px;margin-top:10px;font-size:11px;color:var(--text3)">
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:var(--green);display:inline-block"></span>Scanned</span>
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:var(--amber);display:inline-block"></span>In Progress</span>
+                <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:var(--text3);display:inline-block"></span>Pending</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Deviations list -->
+        <div class="card" style="overflow:hidden;display:flex;flex-direction:column">
+          <div class="card-header"><span class="card-title">As-Built Deviations Log</span><span class="chip">11 Items</span></div>
+          <div style="overflow-y:auto;flex:1;padding:12px">
+            <div class="timeline">
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--red);background:var(--red)"></div><div class="tl-title">Column C4-L08: -8mm clearance deviation</div><div class="tl-detail">Scan 2024-05-12 · R03 · Requires remediation</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--red);background:var(--red)"></div><div class="tl-title">Wall W12-L06: Vertical plumb ±12mm</div><div class="tl-detail">Scan 2024-05-11 · R01 · Under review</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--red);background:var(--red)"></div><div class="tl-title">Opening OP-04E: 35mm position offset</div><div class="tl-detail">Scan 2024-05-10 · R02 · Clash flagged</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div><div class="tl-title">Beam B2-L08: +8mm depth variance</div><div class="tl-detail">Scan 2024-05-12 · R03 · Within tolerance</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div><div class="tl-title">Stair ST-L04: 6mm tread depth variance</div><div class="tl-detail">Scan 2024-05-09 · R01 · Monitoring</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--amber);background:var(--amber)"></div><div class="tl-title">Slab L07-East: +3mm thickness</div><div class="tl-detail">Scan 2024-05-08 · R02 · Acceptable</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--green);background:var(--green)"></div><div class="tl-title">Foundation L-B1: Conforms ±2mm</div><div class="tl-detail">Scan 2024-04-28 · R01 · Closed</div></div>
+              <div class="tl-item"><div class="tl-dot" style="border-color:var(--green);background:var(--green)"></div><div class="tl-title">Core Wall CW-01: Conforms ±1mm</div><div class="tl-detail">Scan 2024-04-22 · R02 · Closed</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PROGRESS TRACKING ==================== -->
+    <div class="page" id="page-progress">
+      <div style="display:grid;grid-template-columns:1fr 340px;gap:16px;height:calc(100vh - 160px)">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="grid4">
+            <div class="stat"><div class="stat-label">Overall</div><div class="stat-val">3%</div><div class="stat-sub">Just started</div></div>
+            <div class="stat"><div class="stat-label">Data Date</div><div class="stat-val" style="font-size:14px;color:var(--amber)">May '29</div><div class="stat-sub">05/21/2029</div></div>
+            <div class="stat"><div class="stat-label">Tasks Active</div><div class="stat-val" style="color:var(--green)">2</div><div class="stat-sub">of 60 total</div></div>
+            <div class="stat"><div class="stat-label">Critical Path</div><div class="stat-val" style="color:var(--red)">6</div><div class="stat-sub">items flagged</div></div>
+          </div>
+          <!-- GANTT -->
+          <div class="card" style="flex:1;overflow:hidden">
+            <div class="card-header"><span class="card-title">Schedule vs Actual — Gantt View</span><div style="display:flex;gap:8px;align-items:center"><div style="width:10px;height:10px;border-radius:2px;background:var(--border2);opacity:.6"></div><span style="font-size:10px;color:var(--text3)">Planned</span><div style="width:10px;height:10px;border-radius:2px;background:var(--amber)"></div><span style="font-size:10px;color:var(--text3)">Actual</span></div></div>
+            <div class="card-body" style="overflow-y:auto;height:calc(100% - 42px)">
+              <div class="gantt-header">
+                <div class="gantt-header-label"></div>
+                  <div class="gantt-months">
+                  <div class="gantt-month">MAY</div><div class="gantt-month">JUN</div>
+                  <div class="gantt-month">JUL</div><div class="gantt-month">AUG</div>
+                  <div class="gantt-month">SEP</div><div class="gantt-month">OCT</div>
+                  <div class="gantt-month">NOV</div><div class="gantt-month">DEC</div>
+                </div>
+              </div>
+              <!-- Gantt rows: [label, planStart%, planWidth%, actualStart%, actualWidth%, status] -->
+              <div id="ganttContainer"></div>
+            </div>
+          </div>
+        </div>
+        <!-- Tasks Breakdown -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Work Packages</span></div>
+            <div class="card-body">
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">A. Substructure — Base</span><span class="prog-pct" style="color:var(--amber)">20%</span></div><div class="prog-track"><div class="prog-fill" style="width:20%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">B. Shell — Base Level</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">B. Shell — Ground Floor</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">B. Shell — First Floor</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">B. Shell — Second Floor</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">C. Interiors — All Floors</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">D. Services & MEP</span><span class="prog-pct" style="color:var(--red)">0%</span></div><div class="prog-track"><div class="prog-fill late" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">E. Equipment & Furniture</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+              <div class="prog-wrap"><div class="prog-top"><span class="prog-name">F. Specialty (Façade, Sundial, Skylight)</span><span class="prog-pct">0%</span></div><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Critical Path Risks</span></div>
+            <div class="card-body" style="padding:10px 14px">
+              <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px"><span style="color:var(--red);font-family:var(--mono)">01</span><div><div>Dewatering & Cut — Base Level</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Critical path · IDs 14, 13 · 9+ days remaining</div></div></div>
+              <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px"><span style="color:var(--red);font-family:var(--mono)">02</span><div><div>MEP Horizontal Rack — All Floors</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Critical path · IDs 49, 150, 186 · 15–20 days each</div></div></div>
+              <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px"><span style="color:var(--red);font-family:var(--mono)">03</span><div><div>MEP Vertical — All Floors</div><div style="font-size:10px;color:var(--text3);margin-top:2px">Critical path · IDs 102, 151, 187 · 15–20 days each</div></div></div>
+              <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px"><span style="color:var(--amber);font-family:var(--mono)">04</span><div><div>Interior Walls — All Floors (15 days each)</div><div style="font-size:10px;color:var(--text3);margin-top:2px">IDs 114, 141, 178 · Aug–Sep window</div></div></div>
+              <div style="font-size:12px;color:var(--text);padding:6px 0;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:6px"><span style="color:var(--amber);font-family:var(--mono)">05</span><div><div>Façade — Ground & First Floor (20 days each)</div><div style="font-size:10px;color:var(--text3);margin-top:2px">IDs 79, 164, 200 · Jul–Oct window</div></div></div>
+              <div style="font-size:12px;color:var(--text);padding:6px 0;display:flex;align-items:flex-start;gap:6px"><span style="color:var(--amber);font-family:var(--mono)">06</span><div><div>Elevator Shaft — Second Floor (10 days)</div><div style="font-size:10px;color:var(--text3);margin-top:2px">ID 193 · Jul window · Drives 2F completion</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VEHICLE SCHEDULES ==================== -->
+    <div class="page" id="page-vehicles">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;height:calc(100vh - 160px)">
+        <div style="display:flex;flex-direction:column;gap:14px;overflow-y:auto">
+          <div class="grid3">
+            <div class="stat"><div class="stat-label">On Site</div><div class="stat-val" style="color:var(--green)">6</div></div>
+            <div class="stat"><div class="stat-label">En Route</div><div class="stat-val" style="color:var(--amber)">4</div></div>
+            <div class="stat"><div class="stat-label">Today Total</div><div class="stat-val">14</div></div>
+          </div>
+          <div class="section-title">Arrived Today</div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#0d3321">🚛</div>
+            <div class="vehicle-info"><div class="vehicle-name">Ready-Mix Concrete — Batch 03</div><div class="vehicle-detail">VH-441 · 8m³ · Level 08 Pour · Arrived 07:14</div></div>
+            <span class="vehicle-status vs-arrived">ON SITE</span>
+          </div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#0d3321">🏗️</div>
+            <div class="vehicle-info"><div class="vehicle-name">Rebar Delivery — Bundle RC-08</div><div class="vehicle-detail">VH-229 · 12T · Grid C2–C6 · Arrived 07:52</div></div>
+            <span class="vehicle-status vs-arrived">ON SITE</span>
+          </div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#0d3321">🚚</div>
+            <div class="vehicle-info"><div class="vehicle-name">Formwork Panels — Set F14</div><div class="vehicle-detail">VH-318 · 6.5T · Level 09 staging · Arrived 08:30</div></div>
+            <span class="vehicle-status vs-arrived">ON SITE</span>
+          </div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#0d3321">🚜</div>
+            <div class="vehicle-info"><div class="vehicle-name">Excavator Attachment Swap</div><div class="vehicle-detail">VH-105 · EX-D7 bucket · Equipment yard · Arrived 09:05</div></div>
+            <span class="vehicle-status vs-arrived">ON SITE</span>
+          </div>
+          <div class="section-title" style="margin-top:4px">En Route</div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#2d2005">🚛</div>
+            <div class="vehicle-info"><div class="vehicle-name">Ready-Mix Concrete — Batch 04</div><div class="vehicle-detail">VH-442 · 8m³ · ETA: 10:15 · 12 km away</div></div>
+            <span class="vehicle-status vs-enroute">EN ROUTE</span>
+          </div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#2d2005">🪟</div>
+            <div class="vehicle-info"><div class="vehicle-name">Curtain Wall Panels — CW-22A</div><div class="vehicle-detail">VH-507 · 18T · ETA: 11:00 · Oversized load</div></div>
+            <span class="vehicle-status vs-enroute">EN ROUTE</span>
+          </div>
+          <div class="vehicle-row">
+            <div class="vehicle-icon" style="background:#2d2005">🔧</div>
+            <div class="vehicle-info"><div class="vehicle-name">MEP Materials — Box 14–17</div><div class="vehicle-detail">VH-334 · 2.4T · ETA: 12:30 · Depot cleared</div></div>
+            <span class="vehicle-status vs-enroute">EN ROUTE</span>
+          </div>
+        </div>
+        <!-- Schedule Timeline -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="flex:1;overflow:hidden">
+            <div class="card-header"><span class="card-title">Today's Delivery Schedule</span><span class="ts" id="todayDate">—</span></div>
+            <div class="card-body" style="overflow-y:auto;height:calc(100% - 42px)">
+              <div id="deliveryTimeline"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Access Gate Log</span></div>
+            <div class="card-body" style="padding:0">
+              <table style="width:100%;font-size:11px;border-collapse:collapse;font-family:var(--mono)">
+                <thead><tr style="border-bottom:1px solid var(--border)">
+                  <th style="text-align:left;padding:6px 14px;color:var(--text3);font-weight:400">TIME</th>
+                  <th style="text-align:left;padding:6px 14px;color:var(--text3);font-weight:400">VEHICLE</th>
+                  <th style="text-align:left;padding:6px 14px;color:var(--text3);font-weight:400">CARGO</th>
+                  <th style="text-align:left;padding:6px 14px;color:var(--text3);font-weight:400">STATUS</th>
+                </tr></thead>
+                <tbody>
+                  <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 14px;color:var(--text2)">06:50</td><td style="padding:6px 14px">VH-318</td><td style="padding:6px 14px;color:var(--text3)">Formwork</td><td style="padding:6px 14px;color:var(--green)">IN ✓</td></tr>
+                  <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 14px;color:var(--text2)">07:08</td><td style="padding:6px 14px">VH-441</td><td style="padding:6px 14px;color:var(--text3)">Concrete</td><td style="padding:6px 14px;color:var(--green)">IN ✓</td></tr>
+                  <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 14px;color:var(--text2)">07:45</td><td style="padding:6px 14px">VH-229</td><td style="padding:6px 14px;color:var(--text3)">Rebar</td><td style="padding:6px 14px;color:var(--green)">IN ✓</td></tr>
+                  <tr style="border-bottom:1px solid var(--border)"><td style="padding:6px 14px;color:var(--text2)">08:22</td><td style="padding:6px 14px">VH-105</td><td style="padding:6px 14px;color:var(--text3)">Equipment</td><td style="padding:6px 14px;color:var(--green)">IN ✓</td></tr>
+                  <tr><td style="padding:6px 14px;color:var(--text2)">08:55</td><td style="padding:6px 14px">VH-093</td><td style="padding:6px 14px;color:var(--text3)">Waste</td><td style="padding:6px 14px;color:var(--amber)">OUT ↑</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== SITE CONDITIONS ==================== -->
+    <div class="page" id="page-conditions">
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Noise Level</span><span class="chip" id="noiseChip">MONITORING</span></div>
+          <div class="card-body" style="text-align:center">
+            <div class="gauge-wrap"><canvas id="gaugeNoise" width="140" height="90" class="gauge-svg"></canvas><div class="gauge-val" id="noiseVal">74</div><div class="gauge-unit">dB(A) — Limit: 85 dB</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Carbon Emissions</span><span class="chip" id="carbonChip">MONITORING</span></div>
+          <div class="card-body" style="text-align:center">
+            <div class="gauge-wrap"><canvas id="gaugeCO2" width="140" height="90" class="gauge-svg"></canvas><div class="gauge-val" id="carbonVal">428</div><div class="gauge-unit">ppm CO₂ — Threshold: 1000</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Dust / PM2.5</span><span class="chip" id="dustChip" style="border-color:var(--red);color:var(--red)">ELEVATED</span></div>
+          <div class="card-body" style="text-align:center">
+            <div class="gauge-wrap"><canvas id="gaugeDust" width="140" height="90" class="gauge-svg"></canvas><div class="gauge-val" id="dustVal" style="color:var(--red)">68</div><div class="gauge-unit">μg/m³ PM2.5 — Limit: 50</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Environmental Sensors — All Zones</span></div>
+          <div class="card-body">
+            <div class="env-row">
+              <div class="env-label">Noise (dB)</div>
+              <div class="env-bar-wrap"><div class="env-bar" id="noiseBar" style="width:87%;background:var(--green)"></div></div>
+              <div class="env-val">74 dB</div>
+              <div class="env-status" style="background:var(--green-dim);color:var(--green);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">OK</div>
+            </div>
+            <div class="env-row">
+              <div class="env-label">CO₂ (ppm)</div>
+              <div class="env-bar-wrap"><div class="env-bar" id="co2Bar" style="width:43%;background:var(--green)"></div></div>
+              <div class="env-val">428</div>
+              <div class="env-status" style="background:var(--green-dim);color:var(--green);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">OK</div>
+            </div>
+            <div class="env-row">
+              <div class="env-label">PM2.5 (μg/m³)</div>
+              <div class="env-bar-wrap"><div class="env-bar" id="dustBar" style="width:100%;background:var(--red)"></div></div>
+              <div class="env-val" style="color:var(--red)">68</div>
+              <div class="env-status" style="background:var(--red-dim);color:var(--red);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">HIGH</div>
+            </div>
+            <div class="env-row">
+              <div class="env-label">Temperature</div>
+              <div class="env-bar-wrap"><div class="env-bar" style="width:55%;background:var(--amber)"></div></div>
+              <div class="env-val">18°C</div>
+              <div class="env-status" style="background:var(--green-dim);color:var(--green);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">OK</div>
+            </div>
+            <div class="env-row">
+              <div class="env-label">Wind Speed</div>
+              <div class="env-bar-wrap"><div class="env-bar" style="width:30%;background:var(--cyan)"></div></div>
+              <div class="env-val">12 km/h</div>
+              <div class="env-status" style="background:var(--green-dim);color:var(--green);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">OK</div>
+            </div>
+            <div class="env-row">
+              <div class="env-label">Humidity</div>
+              <div class="env-bar-wrap"><div class="env-bar" style="width:74%;background:var(--cyan-dim);border:1px solid var(--cyan)"></div></div>
+              <div class="env-val">74%</div>
+              <div class="env-status" style="background:var(--amber-dim);color:var(--amber);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">WATCH</div>
+            </div>
+            <div class="env-row">
+              <div class="env-label">VOC Index</div>
+              <div class="env-bar-wrap"><div class="env-bar" style="width:20%;background:var(--green)"></div></div>
+              <div class="env-val">102 ppb</div>
+              <div class="env-status" style="background:var(--green-dim);color:var(--green);border-radius:3px;font-size:9px;font-family:var(--mono);padding:2px 4px">OK</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Condition Trend — Last 6h</span></div>
+            <div class="card-body" style="padding:10px"><canvas id="trendChart" height="120"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Active Alerts</span></div>
+            <div class="card-body" style="padding:10px 14px">
+              <div style="display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);align-items:flex-start">
+                <div style="width:6px;height:6px;border-radius:50%;background:var(--red);margin-top:4px;animation:pulse 1.5s infinite;flex-shrink:0"></div>
+                <div style="font-size:12px;color:var(--text)">PM2.5 elevated at Zone C-East — 68 μg/m³ (limit 50). Dust suppression deployed.</div>
+              </div>
+              <div style="display:flex;gap:8px;padding:7px 0;align-items:flex-start">
+                <div style="width:6px;height:6px;border-radius:50%;background:var(--amber);margin-top:4px;flex-shrink:0"></div>
+                <div style="font-size:12px;color:var(--text)">Humidity at 74% — monitor concrete curing schedule on Level 8.</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Sensor Nodes</span></div>
+            <div class="card-body" style="padding:10px 14px">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:11px;font-family:var(--mono)">
+                <div style="display:flex;align-items:center;gap:6px"><div class="dot live"></div><span>SN-01 · Level 1</span></div>
+                <div style="display:flex;align-items:center;gap:6px"><div class="dot live"></div><span>SN-02 · Level 4</span></div>
+                <div style="display:flex;align-items:center;gap:6px"><div class="dot live"></div><span>SN-03 · Level 8</span></div>
+                <div style="display:flex;align-items:center;gap:6px"><div class="dot" style="background:var(--red)"></div><span style="color:var(--red)">SN-04 · Level 8E ⚠</span></div>
+                <div style="display:flex;align-items:center;gap:6px"><div class="dot live"></div><span>SN-05 · Perimeter</span></div>
+                <div style="display:flex;align-items:center;gap:6px"><div class="dot live"></div><span>SN-06 · Gate A</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ==================== BUILDING REGISTRY ==================== -->
+    <div class="page" id="page-building">
+      <div style="display:grid;grid-template-columns:1fr 300px;gap:16px">
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <!-- Stats -->
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px">
+            <div class="stat"><div class="stat-label">Total</div><div class="stat-val">36</div><div class="stat-sub">Components</div></div>
+            <div class="stat"><div class="stat-label">Arrived</div><div class="stat-val" style="color:var(--cyan)">27</div><div class="stat-sub">On site</div></div>
+            <div class="stat"><div class="stat-label">Installed</div><div class="stat-val" style="color:var(--amber)">22</div><div class="stat-sub">In place</div></div>
+            <div class="stat"><div class="stat-label">Inspected</div><div class="stat-val" style="color:var(--green)">19</div><div class="stat-sub">Robot scanned</div></div>
+            <div class="stat"><div class="stat-label">Approved</div><div class="stat-val" style="color:var(--green)">17</div><div class="stat-sub">Sign-off done</div></div>
+          </div>
+          <!-- Search -->
+          <div style="display:flex;gap:10px">
+            <input id="regSearch" type="text" placeholder="Search RFID, name, floor or employee..." oninput="doFilter()" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-size:12px;outline:none">
+            <select id="regFilter" onchange="doFilter()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-size:12px;outline:none">
+              <option value="all">All Status</option>
+              <option value="approved">Approved</option>
+              <option value="inspected">Inspected</option>
+              <option value="installed">Installed</option>
+              <option value="arrived">On Site</option>
+              <option value="pending">Pending</option>
+            </select>
+            <select id="regCat" onchange="doFilter()" style="padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text);font-size:12px;outline:none">
+              <option value="all">All Types</option>
+              <option value="Structural">Structural</option>
+              <option value="MEP">MEP</option>
+              <option value="Envelope">Envelope</option>
+              <option value="Finishes">Finishes</option>
+              <option value="Mechanical">Mechanical</option>
+            </select>
+          </div>
+          <!-- Table -->
+          <div class="card" style="overflow:hidden">
+            <div class="card-header"><span class="card-title">Component Registry</span><span class="chip" id="regCount">36 items</span></div>
+            <div style="overflow-y:auto;max-height:55vh">
+              <table style="width:100%;border-collapse:collapse;font-size:11px">
+                <thead style="position:sticky;top:0;background:var(--panel)">
+                  <tr style="border-bottom:1px solid var(--border)">
+                    <th style="padding:8px 12px;text-align:left;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">RFID</th>
+                    <th style="padding:8px 12px;text-align:left;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">COMPONENT</th>
+                    <th style="padding:8px 12px;text-align:left;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">TYPE</th>
+                    <th style="padding:8px 12px;text-align:left;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">FLOOR</th>
+                    <th style="padding:8px 12px;text-align:center;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">INSTALLED</th>
+                    <th style="padding:8px 12px;text-align:center;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">INSPECTED</th>
+                    <th style="padding:8px 12px;text-align:left;font-family:var(--mono);font-size:9px;color:var(--text3);font-weight:400;letter-spacing:1px">STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="regBody">
+                  <!-- Rows injected by initRegistry() below -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <!-- Detail panel -->
+        <div class="card" style="overflow-y:auto;max-height:calc(100vh - 110px)">
+          <div class="card-header"><span class="card-title">Component Detail</span><span class="chip" id="detailRfid">—</span></div>
+          <div id="detailBody" style="padding:14px;font-size:12px;color:var(--text3);text-align:center;margin-top:30px">
+            Click any row to view full details
+          </div>
+        </div>
+      </div>
+      <!-- Self-contained inline script — runs immediately when parsed -->
+      <script>
+      (function(){
+        var RD=[
+          ['WB-0001','CLT Column C1 Ground','Structural','Floor 01','A2','TimberTech',true,true,'approved','R01','Marco Fischer','2024-04-10','Plumb ±1mm PASS'],
+          ['WB-0002','CLT Column C2 Ground','Structural','Floor 01','B2','TimberTech',true,true,'approved','R01','Marco Fischer','2024-04-10','Dev +2mm within tolerance'],
+          ['WB-0003','CLT Column C3 Ground','Structural','Floor 01','C2','TimberTech',true,true,'approved','R02','Lena Braun','2024-04-11','PASS'],
+          ['WB-0004','Glulam Beam GB-01','Structural','Floor 01','A1-A4','HolzBau AG',true,true,'approved','R02','Lena Braun','2024-04-11','Bearing OK'],
+          ['WB-0005','Glulam Beam GB-02','Structural','Floor 01','B1-B4','HolzBau AG',true,true,'approved','R03','Stefan Koch','2024-04-12','PASS'],
+          ['WB-0006','CLT Floor Slab F01-A','Structural','Floor 01','Zone A','TimberTech',true,true,'approved','R01','Marco Fischer','2024-04-13','Thickness ±1mm PASS'],
+          ['WB-0007','CLT Floor Slab F01-B','Structural','Floor 01','Zone B','TimberTech',true,true,'approved','R01','Marco Fischer','2024-04-13','PASS'],
+          ['WB-0008','HVAC Duct Supply Zone A','MEP','Floor 01','Ceiling A','KlimaTech',true,true,'approved','R02','Anna Weber','2024-04-16','Pressure test passed'],
+          ['WB-0009','Plumbing Riser PR-01','MEP','Floor 01','Core','SanitarPro',true,true,'approved','R01','Thomas Muller','2024-04-15','Leak test passed'],
+          ['WB-0010','Electrical Conduit EC-01','MEP','Floor 01','Main Run','ElektroBau',true,true,'approved','R03','Julia Schneider','2024-04-17','Continuity OK'],
+          ['WB-0011','Curtain Wall CW-01A','Envelope','Floor 01','West','GlasFassade',true,true,'approved','R02','Paul Wagner','2024-04-20','Seal test passed'],
+          ['WB-0012','Curtain Wall CW-01B','Envelope','Floor 01','East','GlasFassade',true,true,'approved','R02','Paul Wagner','2024-04-20','Alignment ±2mm OK'],
+          ['WB-0013','Sprinkler Main Level 1','MEP','Floor 01','Full Floor','FireTech',true,true,'approved','R01','Anna Weber','2024-04-18','Flow rate confirmed'],
+          ['WB-0014','CLT Column C1 First','Structural','Floor 02','A2','TimberTech',true,true,'approved','R01','Marco Fischer','2024-04-24','PASS'],
+          ['WB-0015','CLT Column C2 First','Structural','Floor 02','B2','TimberTech',true,true,'inspected','R02','Lena Braun','2024-04-24','Dev +38mm E flagged'],
+          ['WB-0016','CLT Column C3 First','Structural','Floor 02','C2','TimberTech',true,true,'inspected','R03','Stefan Koch','2024-04-25','Dev +22mm E review'],
+          ['WB-0017','Glulam Beam GB-03','Structural','Floor 02','A1-A4','HolzBau AG',true,true,'approved','R01','Marco Fischer','2024-04-25','PASS'],
+          ['WB-0018','CLT Floor Slab F02-A','Structural','Floor 02','Zone A','TimberTech',true,true,'approved','R02','Lena Braun','2024-04-26','PASS'],
+          ['WB-0019','CLT Floor Slab F02-B','Structural','Floor 02','Zone B','TimberTech',true,true,'approved','R02','Lena Braun','2024-04-26','PASS'],
+          ['WB-0020','HVAC Duct Supply Zone B','MEP','Floor 02','Ceiling B','KlimaTech',true,true,'inspected','R03','Anna Weber','2024-04-29','Awaiting sign-off'],
+          ['WB-0021','Plumbing Riser PR-02','MEP','Floor 02','Core','SanitarPro',true,false,'installed','—','Thomas Muller','—','Pressure test pending'],
+          ['WB-0022','Electrical Conduit EC-02','MEP','Floor 02','Main Run','ElektroBau',true,false,'installed','—','Julia Schneider','—','Not yet scanned'],
+          ['WB-0023','Curtain Wall CW-02A','Envelope','Floor 02','West','GlasFassade',false,false,'arrived','—','—','—','Staging area B'],
+          ['WB-0024','Curtain Wall CW-02B','Envelope','Floor 02','East','GlasFassade',false,false,'arrived','—','—','—','Staging area B'],
+          ['WB-0025','Sprinkler Main Level 2','MEP','Floor 02','Full Floor','FireTech',false,false,'arrived','—','—','—','Awaiting installation'],
+          ['WB-0026','Steel Bracket SB-02A','Structural','Floor 02','A-B','MetallBau',true,true,'approved','R01','Stefan Koch','2024-04-27','PASS'],
+          ['WB-0027','Access Door AD-02','Finishes','Floor 02','Core East','TurWerk',true,false,'installed','—','Marco Fischer','—','Awaiting inspection'],
+          ['WB-0028','CLT Column C1 Second','Structural','Floor 03','A2','TimberTech',false,false,'pending','—','—','—','Not yet delivered'],
+          ['WB-0029','CLT Column C2 Second','Structural','Floor 03','B2','TimberTech',false,false,'pending','—','—','—','Scheduled May 10'],
+          ['WB-0030','CLT Column C3 Second','Structural','Floor 03','C2','TimberTech',false,false,'pending','—','—','—','Scheduled May 10'],
+          ['WB-0031','Glulam Beam GB-05','Structural','Floor 03','A1-A4','HolzBau AG',false,false,'pending','—','—','—','Scheduled May 12'],
+          ['WB-0032','CLT Floor Slab F03-A','Structural','Floor 03','Zone A','TimberTech',false,false,'arrived','—','—','—','Delivered early'],
+          ['WB-0033','HVAC Duct Zone C','MEP','Floor 03','Ceiling','KlimaTech',false,false,'pending','—','—','—','Scheduled May 20'],
+          ['WB-0034','Roof CLT Panel R01','Structural','Roof','Zone A','TimberTech',false,false,'pending','—','—','—','June delivery'],
+          ['WB-0035','Roof Membrane RM-01','Envelope','Roof','Full Roof','DachPro',false,false,'pending','—','—','—','Post structural'],
+          ['WB-0036','Lift Equipment','Mechanical','Core','Shaft','AufzugTech',false,false,'pending','—','—','—','Long-lead 12 wks'],
+        ];
+        var SC={
+          approved:{label:'APPROVED',bg:'#d1fae5',color:'#059669'},
+          inspected:{label:'INSPECTED',bg:'#dbeafe',color:'#1d4ed8'},
+          installed:{label:'INSTALLED',bg:'#fef3c7',color:'#d97706'},
+          arrived:{label:'ON SITE',bg:'#ede9fe',color:'#6d28d9'},
+          pending:{label:'PENDING',bg:'#f3f4f6',color:'#6b7280'}
+        };
+        var TC={Structural:'#0891b2',MEP:'#d97706',Envelope:'#7c3aed',Finishes:'#059669',Mechanical:'#dc2626'};
+
+        function renderRows(data){
+          var tb=document.getElementById('regBody');
+          var ct=document.getElementById('regCount');
+          if(!tb) return;
+          if(ct) ct.textContent=data.length+' items';
+          tb.innerHTML='';
+          data.forEach(function(r,i){
+            var s=SC[r[8]]||SC.pending;
+            var tc=TC[r[2]]||'#888';
+            var tr=document.createElement('tr');
+            tr.style.borderBottom='1px solid #e2e6ed';
+            tr.style.cursor='pointer';
+            tr.onmouseover=function(){tr.style.background='#f7f8fa'};
+            tr.onmouseout=function(){tr.style.background=''};
+            tr.onclick=function(){showDet(r);};
+            tr.innerHTML=
+              '<td style="padding:8px 12px;font-family:monospace;font-size:10px;color:#d97706;font-weight:700">'+r[0]+'</td>'+
+              '<td style="padding:8px 12px;font-size:11px;color:#111827;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px">'+r[1]+'</td>'+
+              '<td style="padding:8px 12px"><span style="font-size:9px;font-family:monospace;color:'+tc+';border:1px solid '+tc+';padding:2px 6px;border-radius:3px">'+r[2]+'</span></td>'+
+              '<td style="padding:8px 12px;font-size:10px;color:#374151;font-family:monospace">'+r[3]+'</td>'+
+              '<td style="padding:8px 12px;text-align:center;font-size:14px;color:'+(r[6]?'#059669':'#9ca3af')+'">'+(r[6]?'✓':'–')+'</td>'+
+              '<td style="padding:8px 12px;text-align:center;font-size:14px;color:'+(r[7]?'#059669':'#9ca3af')+'">'+(r[7]?'✓':'–')+'</td>'+
+              '<td style="padding:8px 12px"><span style="font-size:9px;font-family:monospace;color:'+s.color+';background:'+s.bg+';padding:2px 7px;border-radius:3px;font-weight:700">'+s.label+'</span></td>';
+            tb.appendChild(tr);
+          });
+        }
+
+        function showDet(r){
+          var s=SC[r[8]]||SC.pending;
+          var rfEl=document.getElementById('detailRfid');
+          var dbEl=document.getElementById('detailBody');
+          if(rfEl) rfEl.textContent=r[0];
+          if(!dbEl) return;
+          var fields=[['Component',r[1]],['Type',r[2]],['Floor',r[3]],['Grid',r[4]],['Supplier',r[5]],
+            ['Installed',r[6]?'Yes':'No'],['Inspected',r[7]?'Yes':'No'],
+            ['Robot',r[9]],['Employee',r[10]],['Scan Date',r[11]],['Notes',r[12]]];
+          dbEl.innerHTML='<div style="margin-bottom:12px"><div style="font-size:13px;font-weight:600;color:#111827;margin-bottom:6px">'+r[1]+'</div>'+
+            '<span style="font-size:9px;font-family:monospace;color:'+s.color+';background:'+s.bg+';padding:3px 8px;border-radius:3px;font-weight:700">'+s.label+'</span></div>'+
+            fields.map(function(f){return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #e2e6ed"><span style="font-size:10px;font-family:monospace;color:#9ca3af">'+f[0].toUpperCase()+'</span><span style="font-size:11px;color:#111827;text-align:right;max-width:60%">'+f[1]+'</span></div>';}).join('')+
+            '<button onclick="askAbout(\''+r[0]+'\',\''+r[1]+'\',\''+r[10]+'\')" style="width:100%;margin-top:12px;padding:9px;background:#d97706;color:#fff;border:none;border-radius:6px;font-family:monospace;font-size:10px;font-weight:700;cursor:pointer">ASK AI ABOUT THIS &rarr;</button>';
+        }
+
+        window.doFilter=function(){
+          var q=(document.getElementById('regSearch')||{}).value||'';
+          var sf=(document.getElementById('regFilter')||{}).value||'all';
+          var cf=(document.getElementById('regCat')||{}).value||'all';
+          q=q.toLowerCase();
+          var filtered=RD.filter(function(r){
+            return (sf==='all'||r[8]===sf)&&(cf==='all'||r[2]===cf)&&
+              (!q||(r[0]+r[1]+r[3]+r[10]).toLowerCase().indexOf(q)>=0);
+          });
+          renderRows(filtered);
+        };
+
+        // Store for AI access
+        window.regData=RD;
+        window.showRegDetail=showDet;
+
+        // Render immediately
+        renderRows(RD);
+      })();
+      </script>
+    </div>
+
+    <!-- ==================== AI ASSISTANT ==================== -->
+    <div class="page" id="page-assistant" style="overflow:hidden;padding:0">
+      <div style="display:grid;grid-template-columns:280px 1fr;height:calc(100vh - 50px);gap:0">
+        <!-- Left: quick lookups -->
+        <div style="background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden">
+          <div style="padding:16px;border-bottom:1px solid var(--border)">
+            <div style="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:10px">Quick Queries</div>
+            <div id="quickBtns" style="display:flex;flex-direction:column;gap:6px"></div>
+          </div>
+          <div style="padding:16px;flex:1;overflow-y:auto">
+            <div style="font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:10px">Recent Components</div>
+            <div id="recentComponents" style="display:flex;flex-direction:column;gap:5px"></div>
+          </div>
+        </div>
+        <!-- Right: chat -->
+        <div style="display:flex;flex-direction:column;height:100%;overflow:hidden;padding:0">
+          <!-- Chat header -->
+          <div style="padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;background:var(--surface);flex-shrink:0">
+            <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+              <svg width="16" height="16" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+            </div>
+            <div>
+              <div style="font-family:var(--mono);font-size:12px;font-weight:700;color:var(--text)">Site Intelligence Assistant</div>
+              <div style="font-size:10px;color:var(--text3)">Ask about any building component, robot scan, employee or inspection</div>
+            </div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+              <div class="dot live"></div>
+              <span style="font-size:10px;font-family:var(--mono);color:var(--green)">ONLINE</span>
+            </div>
+          </div>
+          <!-- Messages -->
+          <div id="chatMessages" style="flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;background:var(--bg)">
+            <!-- Welcome -->
+            <div style="display:flex;gap:10px;align-items:flex-start">
+              <div style="width:28px;height:28px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
+                <svg width="13" height="13" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+              </div>
+              <div style="background:var(--card);border:1px solid var(--border);border-radius:0 12px 12px 12px;padding:12px 14px;max-width:80%">
+                <div style="font-size:12px;color:var(--text);line-height:1.6">Hello! I'm your Site Intelligence Assistant for <strong>University Building — Weimar</strong>. I have full access to component records, robot scans, inspection reports, and employee logs.<br><br>You can ask me things like:<br>• <em>"Show me details for CLT column C2"</em><br>• <em>"Which robot scanned the second floor beams?"</em><br>• <em>"Who installed the HVAC ductwork on Floor 2?"</em><br>• <em>"What is the inspection status of RFID WB-0047?"</em></div>
+              </div>
+            </div>
+          </div>
+          <!-- Input -->
+          <div style="padding:14px 20px;border-top:1px solid var(--border);background:var(--surface);flex-shrink:0">
+            <div style="display:flex;gap:10px;align-items:flex-end">
+              <textarea id="chatInput" placeholder="Ask about a component, RFID, robot, employee or inspection..." rows="2" style="flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:8px;background:var(--panel);color:var(--text);font-family:var(--sans);font-size:13px;resize:none;outline:none;line-height:1.5" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat();}"></textarea>
+              <button onclick="sendChat()" id="sendBtn" style="padding:10px 18px;background:var(--amber);color:#fff;border:none;border-radius:8px;font-family:var(--mono);font-size:11px;font-weight:700;cursor:pointer;letter-spacing:.5px;height:44px;flex-shrink:0">SEND</button>
+            </div>
+            <div style="font-size:10px;color:var(--text3);margin-top:6px;font-family:var(--mono)">Powered by Claude AI · All component data from University Building — Weimar project</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- #content -->
+</div><!-- #main -->
+
+<script>
+// NAV
+function nav(el) {
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  el.classList.add('active');
+  const page = el.dataset.page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  const target = document.getElementById('page-'+page);
+  if(target) target.classList.add('active');
+  const titles = {
+    'site-checker':'SITE CHECKER',
+    'clash':'CLASH PREDICTION',
+    'asbuilt':'AS BUILT UPDATE',
+    'progress':'PROGRESS TRACKING',
+    'vehicles':'VEHICLE SCHEDULES',
+    'conditions':'SITE CONDITIONS',
+    'building':'BUILDING REGISTRY',
+    'assistant':'AI ASSISTANT'
+  };
+  document.getElementById('page-title').textContent = titles[page] || page.toUpperCase();
+  // Re-render deferred content when switching pages
+  if(page === 'progress')   setTimeout(buildGantt, 60);
+  if(page === 'asbuilt')    setTimeout(buildAsBuiltCompare, 60);
+  if(page === 'conditions') setTimeout(()=>{ buildTrendChart(); drawGauge('gaugeNoise',74,100,'#10b981'); drawGauge('gaugeCO2',428,1000,'#22d3ee'); drawGauge('gaugeDust',68,100,'#ef4444'); }, 60);
+  if(page === 'vehicles')   setTimeout(buildDeliveryTimeline, 60);
+}
+
+// CLOCK
+function updateClock() {
+  const now = new Date();
+  const t = now.toTimeString().split(' ')[0];
+  document.getElementById('clock').textContent = t;
+  document.getElementById('feedTs').textContent = t + '.' + String(now.getMilliseconds()).padStart(3,'0');
+}
+setInterval(updateClock,1000); updateClock();
+
+// ROBOT FEED CANVAS
+(function() {
+  const canvas = document.getElementById('feedCanvas');
+  const feed = document.getElementById('robotFeed');
+  const siteImg = document.getElementById('sitePhoto');
+
+  // Photo upload trigger
+  const uploadBtn = document.getElementById('uploadPhotoBtn');
+  const fileInput = document.getElementById('photoFileInput');
+  uploadBtn.addEventListener('click',()=>fileInput.click());
+  fileInput.addEventListener('change',e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const url = URL.createObjectURL(file);
+    siteImg.src = url;
+    siteImg.onload = ()=>{ siteImg.style.opacity='1'; uploadBtn.textContent='📷 Change Photo'; };
+  });
+
+  const resizeObs = new ResizeObserver(()=>{
+    canvas.width = feed.offsetWidth;
+    canvas.height = feed.offsetHeight;
+  });
+  resizeObs.observe(feed);
+  setTimeout(()=>{canvas.width=feed.offsetWidth;canvas.height=feed.offsetHeight;},100);
+
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+  const pts = [];
+  for(let i=0;i<200;i++) pts.push({x:Math.random(),y:Math.random(),s:Math.random()*.5+.5,b:Math.random()});
+
+  function draw() {
+    const w=canvas.width, h=canvas.height;
+    if(!w||!h){requestAnimationFrame(draw);return}
+    const hasPhoto = siteImg.complete && siteImg.naturalWidth > 0 && siteImg.getAttribute('src') !== '';
+    if(hasPhoto){
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle='rgba(240,242,245,0.38)'; ctx.fillRect(0,0,w,h);
+    } else {
+      ctx.fillStyle='#edf0f4'; ctx.fillRect(0,0,w,h);
+    }
+
+    // Grid
+    ctx.strokeStyle='rgba(8,145,178,.1)';ctx.lineWidth=.5;
+    for(let x=0;x<w;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke()}
+    for(let y=0;y<h;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke()}
+
+    // Structural sketch
+    ctx.strokeStyle='rgba(100,140,200,0.35)'; ctx.lineWidth=1;
+    const bx=w*.15, by=h*.1, bw=w*.7, bh=h*.8;
+    ctx.strokeRect(bx,by,bw,bh);
+    for(let i=1;i<4;i++){
+      ctx.beginPath();ctx.moveTo(bx+bw*i/4,by);ctx.lineTo(bx+bw*i/4,by+bh);ctx.stroke();
+    }
+    for(let i=1;i<5;i++){
+      ctx.beginPath();ctx.moveTo(bx,by+bh*i/5);ctx.lineTo(bx+bw,by+bh*i/5);ctx.stroke();
+    }
+
+    // Deviation highlight
+    ctx.strokeStyle='rgba(239,68,68,0.7)'; ctx.lineWidth=1.5;
+    ctx.strokeRect(bx+bw*.48, by+bh*.35, bw*.18, bh*.15);
+    ctx.strokeStyle='rgba(245,158,11,.5)'; ctx.lineWidth=1;
+    ctx.setLineDash([4,3]);
+    ctx.strokeRect(bx+bw*.1, by+bh*.55, bw*.22, bh*.2);
+    ctx.setLineDash([]);
+
+    // Points
+    pts.forEach(p=>{
+      const phase = p.b * Math.PI*2 + t*.02;
+      const a = (.4+Math.sin(phase)*.3)*p.s;
+      const size = p.s*1.2;
+      ctx.fillStyle=`rgba(34,211,238,${a*0.6})`;
+      ctx.fillRect(p.x*w-size/2, p.y*h-size/2, size, size);
+    });
+
+    // Crosshair
+    const cx=w*.53+Math.sin(t*.03)*w*.04, cy=h*.42+Math.cos(t*.025)*h*.03;
+    ctx.strokeStyle='rgba(245,158,11,.8)'; ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(cx-12,cy);ctx.lineTo(cx+12,cy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,cy-12);ctx.lineTo(cx,cy+12);ctx.stroke();
+    ctx.strokeStyle='rgba(245,158,11,.4)'; ctx.lineWidth=.5;
+    ctx.beginPath();ctx.arc(cx,cy,20,0,Math.PI*2);ctx.stroke();
+
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// BIM CANVAS
+(function() {
+  const canvas = document.getElementById('bimCanvas');
+  const parent = canvas.parentElement;
+
+  function resize() {
+    canvas.width = parent.offsetWidth || 400;
+    canvas.height = parent.offsetHeight || 300;
+  }
+  new ResizeObserver(resize).observe(parent);
+  resize();
+
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    // Fully transparent — image below shows through
+    ctx.clearRect(0,0,W,H);
+
+    // Subtle cyan grid overlay only
+    ctx.strokeStyle='rgba(8,145,178,.1)';ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+    // Pulsing deviation highlights overlay
+    const pulse = .5+Math.sin(t*.06)*.5;
+
+    // Red deviation box — Column C4-L8
+    ctx.strokeStyle=`rgba(239,68,68,${.5+pulse*.5})`; ctx.lineWidth=2;
+    ctx.strokeRect(W*.35, H*.18, W*.18, H*.14);
+    ctx.fillStyle=`rgba(239,68,68,${.06+pulse*.08})`; ctx.fillRect(W*.35, H*.18, W*.18, H*.14);
+    ctx.fillStyle=`rgba(239,68,68,${.85+pulse*.15})`; ctx.font='bold 9px Space Mono,monospace';
+    ctx.fillText('⚠ COL C4', W*.35+4, H*.18-4);
+
+    // Amber dashed box — Beam B2-L8
+    ctx.strokeStyle=`rgba(245,158,11,${.4+pulse*.3})`; ctx.lineWidth=1.5;
+    ctx.setLineDash([4,3]);
+    ctx.strokeRect(W*.55, H*.42, W*.16, H*.1);
+    ctx.setLineDash([]);
+    ctx.fillStyle=`rgba(245,158,11,${.8+pulse*.2})`; ctx.font='bold 9px Space Mono,monospace';
+    ctx.fillText('! BEAM B2', W*.55+4, H*.42-4);
+
+    // Scan line sweep
+    const scanY = (t*1.5) % H;
+    const grad = ctx.createLinearGradient(0, scanY-6, 0, scanY+6);
+    grad.addColorStop(0,'rgba(34,211,238,0)');
+    grad.addColorStop(.5,`rgba(34,211,238,${.08+pulse*.04})`);
+    grad.addColorStop(1,'rgba(34,211,238,0)');
+    ctx.fillStyle=grad; ctx.fillRect(0, scanY-6, W, 12);
+
+    // Corner brackets
+    const bSize=16, bW=2;
+    ctx.strokeStyle=`rgba(245,158,11,.6)`; ctx.lineWidth=bW;
+    [[6,6,'tl'],[W-6,6,'tr'],[6,H-6,'bl'],[W-6,H-6,'br']].forEach(([cx,cy,pos])=>{
+      const dx=pos.includes('r')?-bSize:bSize, dy=pos.includes('b')?-bSize:bSize;
+      ctx.beginPath(); ctx.moveTo(cx+dx,cy); ctx.lineTo(cx,cy); ctx.lineTo(cx,cy+dy); ctx.stroke();
+    });
+
+    t++; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// CLASH CANVAS
+(function() {
+  const canvas = document.getElementById('clashCanvas');
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+  let selClash = -1;
+
+  window.selectClash = function(el, idx) {
+    selClash = idx;
+    const data = [
+      {n:'MEP vs Structural Beam',loc:'Level 09 · Grid D3–D4',desc:'160mm HVAC duct intersects 400mm deep structural beam at Node D3-B09. Requires duct reroute or beam penetration sleeve.',sev:'CRITICAL'},
+      {n:'Pipe vs Rebar Cage',loc:'Level 08 · Grid C2',desc:'50mm plumbing supply pipe conflicts with rebar cage RC-08C. 12 bar conflicts, 3 within cover zone.',sev:'CRITICAL'},
+      {n:'Fire Suppression vs Column',loc:'Level 11 · Grid B5',desc:'100mm sprinkler main passes through RC column C-11B. Requires structural review and potential column modification.',sev:'CRITICAL'},
+      {n:'Cable Tray vs HVAC Duct',loc:'Level 06 · Grid A1',desc:'E&I cable tray CT-06 and supply duct S06 occupy same ceiling void. 40mm clearance violation.',sev:'MEDIUM'},
+      {n:'Drainage vs Foundation',loc:'Level B1 · Grid F2',desc:'DN150 drainage pipe conflicts with pad foundation FP-B1F. Pipe requires 300mm offset.',sev:'MEDIUM'},
+      {n:'Stairwell vs Slab Opening',loc:'Level 04 · Grid E3',desc:'Stairwell ST-04 conflicts with slab opening OP-04E — 35mm positional offset from design.',sev:'MEDIUM'},
+      {n:'Lift Shaft vs Utilities',loc:'Level 02–14 · Core A',desc:'Lift shaft LS-A intersects conduit run C02 on levels 3,7,11. 3 separate clashes.',sev:'MEDIUM'},
+      {n:'Duct Misplaced — MEP Conflict',loc:'Floor 02 · Grid C3 · Supply Duct / Structural Beam',desc:'Supply duct routed incorrectly — passes through structural beam zone. Identified by Robot R02 via site scan. Requires immediate reroute before MEP rough-in proceeds.',sev:'CRITICAL'},
+    ];
+    document.getElementById('clashTitle').textContent = data[idx].n;
+    document.getElementById('clashSev').textContent = data[idx].sev;
+    document.getElementById('clashSev').style.borderColor = idx<3?'var(--red)':'var(--amber)';
+    document.getElementById('clashSev').style.color = idx<3?'var(--red)':'var(--amber)';
+    document.getElementById('clashInfo').style.display='block';
+    document.getElementById('clashDetailText').textContent = data[idx].desc;
+    document.getElementById('clashDetailSub').textContent = data[idx].loc;
+  };
+
+  function resize() {
+    const p = canvas.parentElement;
+    canvas.width = p.offsetWidth; canvas.height = p.offsetHeight;
+  }
+  new ResizeObserver(resize).observe(canvas.parentElement); resize();
+
+  function draw() {
+    const W=canvas.width, H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#edf0f4'; ctx.fillRect(0,0,W,H);
+    ctx.strokeStyle='rgba(8,145,178,.08)';ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+    const ox=W*.2, oy=H*.82;
+
+    function drawIsoBox(x,y,w,h,d,fc,tc,sc) {
+      const s=d*0.5;
+      const p={a:[x,y],b:[x+w,y],c:[x+w+s,y-d*.4],d:[x+s,y-d*.4],e:[x,y-h],f:[x+w,y-h],g:[x+w+s,y-h-d*.4],hh:[x+s,y-h-d*.4]};
+      ctx.beginPath();ctx.moveTo(p.a[0],p.a[1]);ctx.lineTo(p.b[0],p.b[1]);ctx.lineTo(p.f[0],p.f[1]);ctx.lineTo(p.e[0],p.e[1]);ctx.closePath();
+      ctx.fillStyle=fc;ctx.fill();ctx.strokeStyle='rgba(34,211,238,.15)';ctx.lineWidth=.5;ctx.stroke();
+      ctx.beginPath();ctx.moveTo(p.b[0],p.b[1]);ctx.lineTo(p.c[0],p.c[1]);ctx.lineTo(p.g[0],p.g[1]);ctx.lineTo(p.f[0],p.f[1]);ctx.closePath();
+      ctx.fillStyle=sc||'rgba(10,20,40,.8)';ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.moveTo(p.e[0],p.e[1]);ctx.lineTo(p.f[0],p.f[1]);ctx.lineTo(p.g[0],p.g[1]);ctx.lineTo(p.hh[0],p.hh[1]);ctx.closePath();
+      ctx.fillStyle=tc;ctx.fill();ctx.stroke();
+    }
+
+    for(let f=0;f<6;f++){
+      drawIsoBox(ox+20,oy-f*32,W*.55,28,W*.3,'rgba(15,30,60,.7)','rgba(20,45,90,.6)','rgba(12,24,52,.75)');
+    }
+    for(let c=0;c<3;c++){
+      drawIsoBox(ox+20+c*(W*.55/2.2),oy+2,10,6*32+28,10,'rgba(30,60,120,.5)','rgba(40,80,160,.4)',undefined);
+    }
+
+    // Clash markers
+    const clashes=[
+      {x:ox+W*.18,y:oy-5*32-10,r:14,c:[239,68,68]},
+      {x:ox+W*.35,y:oy-4*32-8,r:12,c:[239,68,68]},
+      {x:ox+W*.08,y:oy-3*32-6,r:13,c:[239,68,68]},
+      {x:ox+W*.22,y:oy-2*32-10,r:10,c:[245,158,11]},
+      {x:ox+W*.42,y:oy-1*32-5,r:10,c:[245,158,11]},
+      {x:ox+W*.28,y:oy-32-8,r:9,c:[245,158,11]},
+      {x:ox+W*.12,y:oy-5.5*32,r:9,c:[245,158,11]},
+    ];
+
+    clashes.forEach((cl,i)=>{
+      const pulse = .5+Math.sin(t*.08+i*1.1)*.5;
+      const [r,g,b]=cl.c;
+      ctx.beginPath(); ctx.arc(cl.x,cl.y,cl.r*(1+pulse*.3),0,Math.PI*2);
+      ctx.fillStyle=`rgba(${r},${g},${b},${.06+pulse*.05})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(cl.x,cl.y,cl.r*.6,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${r},${g},${b},${.7+pulse*.3})`; ctx.fill();
+      if(i===selClash){
+        ctx.strokeStyle=`rgba(${r},${g},${b},${.8+pulse*.2})`; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(cl.x,cl.y,cl.r*1.8,0,Math.PI*2); ctx.stroke();
+        // Lines to label
+        ctx.strokeStyle=`rgba(${r},${g},${b},.4)`; ctx.lineWidth=.5; ctx.setLineDash([3,3]);
+        ctx.beginPath(); ctx.moveTo(cl.x,cl.y); ctx.lineTo(cl.x+40,cl.y-30); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    t++; requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// BIM COMPARE CANVASES
+function buildAsBuiltCompare() {
+
+  // Draw BIM overlay (left) — planned column positions as cyan dashed outlines
+  function drawBIMOverlay(canvas) {
+    canvas.width = canvas.offsetWidth||600;
+    canvas.height = canvas.offsetHeight||340;
+    const ctx = canvas.getContext('2d'), W=canvas.width, H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    // Cyan grid overlay
+    ctx.strokeStyle='rgba(8,145,178,.12)'; ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+    // Planned column positions (design intent) — cyan dashed rectangles
+    const cols = [
+      {x:0.28, y:0.18, w:0.045, h:0.72},  // Left CLT column
+      {x:0.50, y:0.18, w:0.045, h:0.72},  // Centre CLT column
+      {x:0.70, y:0.18, w:0.04,  h:0.72},  // Right CLT column
+    ];
+    ctx.strokeStyle='rgba(8,145,178,.9)';
+    ctx.lineWidth=2;
+    ctx.setLineDash([6,4]);
+    cols.forEach(col=>{
+      ctx.strokeRect(col.x*W, col.y*H, col.w*W, col.h*H);
+      // Fill with light cyan
+      ctx.fillStyle='rgba(8,145,178,.08)';
+      ctx.fillRect(col.x*W, col.y*H, col.w*W, col.h*H);
+    });
+    ctx.setLineDash([]);
+
+    // Label: "DESIGN POSITION"
+    ctx.fillStyle='rgba(8,145,178,.95)';
+    ctx.font='bold 9px Space Mono,monospace';
+    cols.forEach(col=>{
+      ctx.fillText('PLAN', col.x*W+4, col.y*H-4);
+    });
+
+    // Corner brackets
+    ctx.strokeStyle='rgba(8,145,178,.6)'; ctx.lineWidth=1.5; ctx.setLineDash([]);
+    [[8,8,'tl'],[W-8,8,'tr'],[8,H-8,'bl'],[W-8,H-8,'br']].forEach(([cx,cy,p])=>{
+      const dx=p.includes('r')?-14:14, dy=p.includes('b')?-14:14;
+      ctx.beginPath(); ctx.moveTo(cx+dx,cy); ctx.lineTo(cx,cy); ctx.lineTo(cx,cy+dy); ctx.stroke();
+    });
+  }
+
+  // Draw scan overlay (right) — actual column positions with deviation callouts
+  function drawScanOverlay(canvas) {
+    canvas.width = canvas.offsetWidth||600;
+    canvas.height = canvas.offsetHeight||340;
+    const ctx = canvas.getContext('2d'), W=canvas.width, H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+
+    // Amber grid overlay
+    ctx.strokeStyle='rgba(217,119,6,.1)'; ctx.lineWidth=.5;
+    for(let x=0;x<W;x+=50){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=50){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+
+    // Actual scanned positions — shifted from plan
+    const actual = [
+      {x:0.28,  y:0.18, w:0.045, h:0.72, dev:null},         // Left col: conforms
+      {x:0.515, y:0.18, w:0.045, h:0.72, dev:'+38mm E'},     // Centre col: shifted east
+      {x:0.705, y:0.18, w:0.04,  h:0.72, dev:'+22mm E'},     // Right col: slight shift
+    ];
+
+    actual.forEach(col=>{
+      const isDeviated = col.dev !== null;
+      // Solid outline for actual position
+      ctx.strokeStyle = isDeviated ? 'rgba(220,38,38,.9)' : 'rgba(5,150,105,.8)';
+      ctx.lineWidth = isDeviated ? 2 : 1.5;
+      ctx.fillStyle  = isDeviated ? 'rgba(220,38,38,.1)'  : 'rgba(5,150,105,.07)';
+      ctx.beginPath();
+      ctx.rect(col.x*W, col.y*H, col.w*W, col.h*H);
+      ctx.fill(); ctx.stroke();
+
+      if(isDeviated){
+        // Arrow showing deviation direction
+        const cx = (col.x + col.w/2)*W;
+        const cy = col.y*H - 12;
+        ctx.strokeStyle='rgba(220,38,38,.8)'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(cx-12,cy); ctx.lineTo(cx+12,cy);
+        ctx.moveTo(cx+6,cy-5); ctx.lineTo(cx+12,cy); ctx.lineTo(cx+6,cy+5);
+        ctx.stroke();
+
+        // Deviation tag
+        const tx = col.x*W + col.w*W + 4;
+        const ty = (col.y + col.h*0.3)*H;
+        ctx.fillStyle='rgba(220,38,38,.95)';
+        ctx.fillRect(tx, ty-10, 52, 15);
+        ctx.fillStyle='#fff';
+        ctx.font='bold 8px Space Mono,monospace';
+        ctx.fillText('⚠ '+col.dev, tx+3, ty+2);
+      } else {
+        ctx.fillStyle='rgba(5,150,105,.9)';
+        ctx.font='bold 8px Space Mono,monospace';
+        ctx.fillText('✓ OK', col.x*W+4, col.y*H-4);
+      }
+    });
+
+    // Planned positions (ghost lines for reference)
+    ctx.strokeStyle='rgba(8,145,178,.35)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+    [{x:0.28,y:0.18,w:0.045,h:0.72},{x:0.50,y:0.18,w:0.045,h:0.72},{x:0.70,y:0.18,w:0.04,h:0.72}]
+      .forEach(c=>ctx.strokeRect(c.x*W,c.y*H,c.w*W,c.h*H));
+    ctx.setLineDash([]);
+
+    // Corner brackets
+    ctx.strokeStyle='rgba(217,119,6,.6)'; ctx.lineWidth=1.5;
+    [[8,8,'tl'],[W-8,8,'tr'],[8,H-8,'bl'],[W-8,H-8,'br']].forEach(([cx,cy,p])=>{
+      const dx=p.includes('r')?-14:14, dy=p.includes('b')?-14:14;
+      ctx.beginPath(); ctx.moveTo(cx+dx,cy); ctx.lineTo(cx,cy); ctx.lineTo(cx,cy+dy); ctx.stroke();
+    });
+
+    // Legend
+    ctx.fillStyle='rgba(220,38,38,.9)'; ctx.fillRect(10,H-28,10,10);
+    ctx.fillStyle='rgba(5,150,105,.9)'; ctx.fillRect(10,H-14,10,10);
+    ctx.fillStyle='rgba(0,0,0,.7)'; ctx.font='8px Space Mono,monospace';
+    ctx.fillText('Deviation detected',24,H-20);
+    ctx.fillText('Conforms to BIM',24,H-6);
+  }
+
+  setTimeout(()=>{
+    const bimC = document.getElementById('bimCompCanvas');
+    const scanC = document.getElementById('scanCompCanvas');
+    if(bimC) drawBIMOverlay(bimC);
+    if(scanC) drawScanOverlay(scanC);
+  }, 200);
+
+  // Compare slider
+  const wrap = document.getElementById('compareWrap');
+  const after = document.getElementById('compareAfter');
+  const divider = document.getElementById('compareDivider');
+  const handle = document.getElementById('compareHandle');
+  let dragging=false, pct=50;
+  function setPos(x) {
+    const r=wrap.getBoundingClientRect();
+    pct=Math.max(5,Math.min(95,((x-r.left)/r.width)*100));
+    divider.style.left=pct+'%';
+    handle.style.left=pct+'%';
+    after.style.clipPath=`inset(0 ${100-pct}% 0 0)`;
+  }
+  handle.addEventListener('mousedown',()=>dragging=true);
+  wrap.addEventListener('mousedown',e=>{dragging=true;setPos(e.clientX)});
+  document.addEventListener('mousemove',e=>{if(dragging)setPos(e.clientX)});
+  document.addEventListener('mouseup',()=>dragging=false);
+  handle.addEventListener('touchstart',()=>dragging=true,{passive:true});
+  document.addEventListener('touchmove',e=>{if(dragging)setPos(e.touches[0].clientX)},{passive:true});
+  document.addEventListener('touchend',()=>dragging=false);
+}
+document.addEventListener('DOMContentLoaded', function(){ setTimeout(buildAsBuiltCompare, 150); });
+
+// GANTT CHART
+function buildGantt() {
+  const tasks = [
+    // label, planStart%, planWidth%, actualStart%, actualWidth%, status
+    // BASE LEVEL — A. Substructure (May 2029, CRITICAL)
+    ['Base — Dewatering & Cut',       0, 7,   0, 3,  'late'],
+    ['Base — Fill',                   3, 4,   0, 0,  'upcoming'],
+    // BASE LEVEL — B. Shell (May–Jul)
+    ['Base — Boreholes & Steel Piles',10,10,  0, 0,  'upcoming'],
+    ['Base — RC Beams & Slab',        18,10,  0, 0,  'upcoming'],
+    ['Base — Retaining Walls',        25, 4,  0, 0,  'upcoming'],
+    // GROUND FLOOR — Shell (Jul)
+    ['GF — Columns, Beams & Slab',   25,12,  0, 0,  'upcoming'],
+    // GROUND FLOOR — Interiors (Aug–Sep)
+    ['GF — Interiors',               37,18,  0, 0,  'upcoming'],
+    // GROUND FLOOR — Services (Jul–Sep, CRITICAL)
+    ['GF — MEP & Services',          25,25,  0, 0,  'late'],
+    // GROUND FLOOR — Specialty (Jul–Sep)
+    ['GF — Façade & Sundial',        25,24,  0, 0,  'upcoming'],
+    // FIRST FLOOR — Early shell (May–Jun)
+    ['1F — Beams & Floor Slab',      10, 8,  0, 0,  'upcoming'],
+    // FIRST FLOOR — Main shell + interiors (Jun–Sep, CRITICAL MEP)
+    ['1F — Interiors & MEP',         18,37,  0, 0,  'late'],
+    // FIRST FLOOR — Upper shell (Aug–Sep)
+    ['1F — Columns & Upper Shell',   50,15,  0, 0,  'upcoming'],
+    // FIRST FLOOR — Specialty
+    ['1F — Façade',                  18,14,  0, 0,  'upcoming'],
+    // SECOND FLOOR — Shell (May–Aug, runs early)
+    ['2F — Shell & Elevator Shaft',  10,27,  0, 0,  'upcoming'],
+    // SECOND FLOOR — Interiors + Services (Jun–Sep, CRITICAL)
+    ['2F — Interiors & MEP',         13,38,  0, 0,  'late'],
+    // SECOND FLOOR — PV Panels
+    ['2F — PV Panels',               13, 6,  0, 0,  'upcoming'],
+    // SECOND FLOOR — Specialty
+    ['2F — Façade, Sundial & Skylight',18,24, 0, 0, 'upcoming'],
+    // ALL FLOORS — Equipment & Furniture (Sep–Nov)
+    ['All Floors — Equipment & Furniture',50,26, 0, 0,'upcoming'],
+  ];
+  const colors={'done':'var(--green)','late':'var(--red)','active':'var(--amber)','upcoming':'var(--border2)'};
+  const cont = document.getElementById('ganttContainer');
+  if(!cont) return;
+  cont.innerHTML = tasks.map(([label,ps,pw,as,aw,status])=>{
+    const planBar = `<div class="gantt-bar bar-plan" style="left:${ps}%;width:${pw}%"></div>`;
+    const actualBar = aw>0?`<div class="gantt-bar" style="left:${as}%;width:${aw}%;background:${colors[status]}"></div>`:'';
+    const pct = aw>0?`<span class="gantt-pct">${Math.round(aw/pw*100)}%</span>`:'';
+    return `<div class="gantt-row"><div class="gantt-label">${label}</div><div class="gantt-track">${planBar}${actualBar}${pct}</div></div>`;
+  }).join('');
+}
+document.addEventListener('DOMContentLoaded', buildGantt);
+
+// DELIVERY TIMELINE
+function buildDeliveryTimeline() {
+  const now = new Date();
+  const todayEl = document.getElementById('todayDate');
+  if(todayEl) todayEl.textContent = now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+  const deliveries = [
+    {time:'06:50',name:'Formwork Panels F14',detail:'VH-318 · Staging Area B',status:'done'},
+    {time:'07:08',name:'Ready-Mix Batch 03',detail:'VH-441 · Level 08 Zone',status:'done'},
+    {time:'07:45',name:'Rebar Bundle RC-08',detail:'VH-229 · Lay-down Area 3',status:'done'},
+    {time:'09:05',name:'Excavator Attachment',detail:'VH-105 · Equipment Yard',status:'done'},
+    {time:'10:15',name:'Ready-Mix Batch 04',detail:'VH-442 · Level 08 — ETA',status:'pending'},
+    {time:'11:00',name:'Curtain Wall Panels',detail:'VH-507 · Oversized — ETA',status:'pending'},
+    {time:'12:30',name:'MEP Materials Box 14–17',detail:'VH-334 · Store Room 2 — ETA',status:'pending'},
+    {time:'14:00',name:'Concrete Pump Extension',detail:'VH-218 · Crane Bay',status:'future'},
+    {time:'15:30',name:'Safety Equipment Restk.',detail:'VH-412 · Site Office',status:'future'},
+    {time:'17:00',name:'Waste Removal',detail:'VH-093 · Gate A Exit',status:'future'},
+  ];
+  const el = document.getElementById('deliveryTimeline');
+  if(!el) return;
+  el.innerHTML = deliveries.map(d=>{
+    const col=d.status==='done'?'var(--green)':d.status==='pending'?'var(--amber)':'var(--border2)';
+    const label=d.status==='done'?'ARRIVED':d.status==='pending'?'EN ROUTE':'SCHEDULED';
+    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--text2);width:44px;flex-shrink:0;padding-top:2px">${d.time}</div>
+      <div style="flex:1"><div style="font-size:12px;color:var(--text)">${d.name}</div><div style="font-size:10px;color:var(--text3);font-family:var(--mono);margin-top:2px">${d.detail}</div></div>
+      <div style="font-family:var(--mono);font-size:9px;padding:2px 6px;border-radius:3px;border:1px solid ${col};color:${col};background:${col==='var(--green)'?'var(--green-dim)':col==='var(--amber)'?'var(--amber-dim)':'transparent'};white-space:nowrap">${label}</div>
+    </div>`;
+  }).join('');
+}
+document.addEventListener('DOMContentLoaded', buildDeliveryTimeline);
+
+// GAUGES
+function drawGauge(canvasId, value, max, color) {
+  const canvas = document.getElementById(canvasId);
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W=140, H=90, cx=70, cy=76, r=52;
+  ctx.clearRect(0,0,W,H);
+  const startAngle = Math.PI*1.1, endAngle = Math.PI*1.9;
+  // Track
+  ctx.beginPath(); ctx.arc(cx,cy,r,startAngle,endAngle);
+  ctx.strokeStyle='rgba(255,255,255,.08)'; ctx.lineWidth=8; ctx.lineCap='round'; ctx.stroke();
+  // Fill
+  const fillEnd = startAngle + (endAngle-startAngle)*Math.min(value/max,1);
+  ctx.beginPath(); ctx.arc(cx,cy,r,startAngle,fillEnd);
+  ctx.strokeStyle=color; ctx.lineWidth=8; ctx.stroke();
+  // Ticks
+  ctx.strokeStyle='rgba(255,255,255,.15)'; ctx.lineWidth=1;
+  for(let i=0;i<=10;i++){
+    const a = startAngle + (endAngle-startAngle)*i/10;
+    const inner=r-10, outer=r+2;
+    ctx.beginPath(); ctx.moveTo(cx+inner*Math.cos(a),cy+inner*Math.sin(a));
+    ctx.lineTo(cx+outer*Math.cos(a),cy+outer*Math.sin(a)); ctx.stroke();
+  }
+}
+document.addEventListener('DOMContentLoaded', function() {
+  drawGauge('gaugeNoise',74,100,'#10b981');
+  drawGauge('gaugeCO2',428,1000,'#22d3ee');
+  drawGauge('gaugeDust',68,100,'#ef4444');
+});
+
+// TREND CHART
+function buildTrendChart() {
+  const canvas = document.getElementById('trendChart');
+  if(!canvas) return;
+  canvas.width = canvas.offsetWidth||400; canvas.height=120;
+  const ctx = canvas.getContext('2d');
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const hours=['03h','04h','05h','06h','07h','08h','09h'];
+  const noise=[65,68,72,74,76,75,74];
+  const dust=[30,35,45,55,62,68,68];
+  const co2=[400,405,415,420,424,426,428];
+
+  function drawLine(data, max, color) {
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=i*(W-40)/(data.length-1)+20;
+      const y=H-10-((v/max)*(H-20));
+      if(i===0)ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    });
+    ctx.strokeStyle=color; ctx.lineWidth=1.5; ctx.stroke();
+    data.forEach((v,i)=>{
+      const x=i*(W-40)/(data.length-1)+20;
+      const y=H-10-((v/max)*(H-20));
+      ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fillStyle=color; ctx.fill();
+    });
+  }
+  ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=.5;
+  for(let i=0;i<4;i++){const y=10+i*(H-20)/3; ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+  drawLine(noise,100,'#10b981');
+  drawLine(dust,100,'#ef4444');
+  drawLine(co2,1000,'#22d3ee');
+  ctx.fillStyle='rgba(0,0,0,.4)'; ctx.font='8px Space Mono,monospace';
+  hours.forEach((h,i)=>{
+    const x=i*(W-40)/(hours.length-1)+20;
+    ctx.fillText(h,x-8,H-1);
+  });
+  [['Noise',4,'#10b981'],['PM2.5',60,'#ef4444'],['CO₂',116,'#22d3ee']].forEach(([l,lx,c])=>{
+    ctx.fillStyle=c; ctx.fillRect(lx,2,12,3); ctx.fillStyle='rgba(0,0,0,.5)';
+    ctx.fillText(l,lx+14,9);
+  });
+}
+document.addEventListener('DOMContentLoaded', function() {
+  setTimeout(buildTrendChart, 100);
+});
+
+// Live sensor animation — smooth sinusoidal drift
+(function() {
+  let tick = 0;
+
+  const sensors = [
+    { base:74,  amp:6,   speed:0.025, max:100,  color:'#10b981', gauge:'gaugeNoise', val:'noiseVal',  bar:'noiseBar', barMax:100  },
+    { base:430, amp:30,  speed:0.015, max:1000, color:'#22d3ee', gauge:'gaugeCO2',   val:'carbonVal', bar:'co2Bar',   barMax:1000 },
+    { base:67,  amp:7,   speed:0.03,  max:100,  color:'#ef4444', gauge:'gaugeDust',  val:'dustVal',   bar:'dustBar',  barMax:50   },
+  ];
+  const offsets = [0, 2.1, 4.4];
+
+  function animateSensors() {
+    tick++;
+    sensors.forEach((s, i) => {
+      const wave  = Math.sin(tick * s.speed + offsets[i]);
+      const noise = (Math.random() - 0.5) * s.amp * 0.25;
+      const value = Math.max(0, s.base + wave * s.amp + noise);
+
+      drawGauge(s.gauge, value, s.max, s.color);
+
+      if (tick % 12 === 0) {
+        const el = document.getElementById(s.val);
+        if (el) el.textContent = Math.round(value);
+      }
+      const bar = document.getElementById(s.bar);
+      if (bar) bar.style.width = Math.min(100, (value / s.barMax) * 100) + '%';
+    });
+    requestAnimationFrame(animateSensors);
+  }
+
+  // Start immediately — script is at bottom of body so DOM is ready
+  setTimeout(animateSensors, 100);
+})();
+
+// ==================== BUILDING REGISTRY ====================
+const registryData = [
+  // [rfid, name, type, floor, grid, supplier, installed, inspected, status, robot, employee, scanDate, notes]
+  ['WB-0001','CLT Column C1 — Ground','Structural','Floor 01','Grid A2','TimberTech GmbH',true,true,'approved','R01','Marco Fischer','2024-04-10','Plumb ±1mm — PASS'],
+  ['WB-0002','CLT Column C2 — Ground','Structural','Floor 01','Grid B2','TimberTech GmbH',true,true,'approved','R01','Marco Fischer','2024-04-10','Deviation +2mm E — within tolerance'],
+  ['WB-0003','CLT Column C3 — Ground','Structural','Floor 01','Grid C2','TimberTech GmbH',true,true,'approved','R02','Lena Braun','2024-04-11','PASS'],
+  ['WB-0004','Glulam Beam GB-01','Structural','Floor 01','Grid A1–A4','HolzBau AG',true,true,'approved','R02','Lena Braun','2024-04-11','Bearing OK'],
+  ['WB-0005','Glulam Beam GB-02','Structural','Floor 01','Grid B1–B4','HolzBau AG',true,true,'approved','R03','Stefan Koch','2024-04-12','PASS'],
+  ['WB-0006','CLT Floor Slab F01-A','Structural','Floor 01','Zone A','TimberTech GmbH',true,true,'approved','R01','Marco Fischer','2024-04-13','Thickness ±1mm PASS'],
+  ['WB-0007','CLT Floor Slab F01-B','Structural','Floor 01','Zone B','TimberTech GmbH',true,true,'approved','R01','Marco Fischer','2024-04-13','PASS'],
+  ['WB-0008','HVAC Duct — Supply Zone A','MEP','Floor 01','Ceiling Zone A','KlimaTech GmbH',true,true,'approved','R02','Anna Weber','2024-04-16','Pressure test passed'],
+  ['WB-0009','Plumbing Riser PR-01','MEP','Floor 01','Core','SanitärPro',true,true,'approved','R01','Thomas Müller','2024-04-15','Leak test passed'],
+  ['WB-0010','Electrical Conduit EC-01','MEP','Floor 01','Main Run','ElektroBau',true,true,'approved','R03','Julia Schneider','2024-04-17','Continuity OK'],
+  ['WB-0011','Curtain Wall CW-01A','Envelope','Floor 01','Grid A–C West','GlasFassade GmbH',true,true,'approved','R02','Paul Wagner','2024-04-20','Seal test passed'],
+  ['WB-0012','Curtain Wall CW-01B','Envelope','Floor 01','Grid A–C East','GlasFassade GmbH',true,true,'approved','R02','Paul Wagner','2024-04-20','Alignment ±2mm OK'],
+  ['WB-0013','Sprinkler Main — Level 1','MEP','Floor 01','Full Floor','FireTech',true,true,'approved','R01','Anna Weber','2024-04-18','Flow rate confirmed'],
+  ['WB-0014','CLT Column C1 — First','Structural','Floor 02','Grid A2','TimberTech GmbH',true,true,'approved','R01','Marco Fischer','2024-04-24','PASS'],
+  ['WB-0015','CLT Column C2 — First','Structural','Floor 02','Grid B2','TimberTech GmbH',true,true,'approved','R02','Lena Braun','2024-04-24','Dev +38mm E — flagged'],
+  ['WB-0016','CLT Column C3 — First','Structural','Floor 02','Grid C2','TimberTech GmbH',true,true,'approved','R03','Stefan Koch','2024-04-25','Dev +22mm E — review'],
+  ['WB-0017','Glulam Beam GB-03','Structural','Floor 02','Grid A1–A4','HolzBau AG',true,true,'approved','R01','Marco Fischer','2024-04-25','PASS'],
+  ['WB-0018','CLT Floor Slab F02-A','Structural','Floor 02','Zone A','TimberTech GmbH',true,true,'approved','R02','Lena Braun','2024-04-26','PASS'],
+  ['WB-0019','CLT Floor Slab F02-B','Structural','Floor 02','Zone B','TimberTech GmbH',true,true,'approved','R02','Lena Braun','2024-04-26','PASS'],
+  ['WB-0020','HVAC Duct — Supply Zone B','MEP','Floor 02','Ceiling Zone B','KlimaTech GmbH',true,true,'inspected','R03','Anna Weber','2024-04-29','Awaiting sign-off'],
+  ['WB-0021','Plumbing Riser PR-02','MEP','Floor 02','Core','SanitärPro',true,false,'installed','—','Thomas Müller','—','Pressure test pending'],
+  ['WB-0022','Electrical Conduit EC-02','MEP','Floor 02','Main Run','ElektroBau',true,false,'installed','—','Julia Schneider','—','Not yet scanned'],
+  ['WB-0023','Curtain Wall CW-02A','Envelope','Floor 02','West Face','GlasFassade GmbH',false,false,'arrived','—','—','—','In staging area B'],
+  ['WB-0024','Curtain Wall CW-02B','Envelope','Floor 02','East Face','GlasFassade GmbH',false,false,'arrived','—','—','—','In staging area B'],
+  ['WB-0025','Sprinkler Main — Level 2','MEP','Floor 02','Full Floor','FireTech',false,false,'arrived','—','—','—','Awaiting installation'],
+  ['WB-0026','Steel Bracket SB-02A','Structural','Floor 02','Grid A–B','MetallBau',true,true,'approved','R01','Stefan Koch','2024-04-27','PASS'],
+  ['WB-0027','Access Door AD-02','Finishes','Floor 02','Core East','TürWerk GmbH',true,false,'installed','—','Marco Fischer','—','Awaiting inspection'],
+  ['WB-0028','CLT Column C1 — Second','Structural','Floor 03','Grid A2','TimberTech GmbH',false,false,'pending','—','—','—','Not yet delivered'],
+  ['WB-0029','CLT Column C2 — Second','Structural','Floor 03','Grid B2','TimberTech GmbH',false,false,'pending','—','—','—','Scheduled May 10'],
+  ['WB-0030','CLT Column C3 — Second','Structural','Floor 03','Grid C2','TimberTech GmbH',false,false,'pending','—','—','—','Scheduled May 10'],
+  ['WB-0031','Glulam Beam GB-05','Structural','Floor 03','Grid A1–A4','HolzBau AG',false,false,'pending','—','—','—','Scheduled May 12'],
+  ['WB-0032','CLT Floor Slab F03-A','Structural','Floor 03','Zone A','TimberTech GmbH',false,false,'arrived','—','—','—','Delivered early'],
+  ['WB-0033','HVAC Duct — Zone C','MEP','Floor 03','Ceiling','KlimaTech GmbH',false,false,'pending','—','—','—','Scheduled May 20'],
+  ['WB-0034','Roof CLT Panel R01','Structural','Roof','Zone A','TimberTech GmbH',false,false,'pending','—','—','—','June delivery'],
+  ['WB-0035','Roof Membrane RM-01','Envelope','Roof','Full Roof','DachPro',false,false,'pending','—','—','—','Post structural'],
+  ['WB-0036','Lift Equipment — Main Car','Mechanical','Core','Shaft','AufzugTech',false,false,'pending','—','—','—','Long-lead 12 wks'],
+];
+
+const statusCfg = {
+  'approved': {label:'APPROVED', bg:'var(--green-dim)', color:'var(--green)', dot:'#059669'},
+  'inspected':{label:'INSPECTED',bg:'#dbeafe',         color:'#1d4ed8',     dot:'#3b82f6'},
+  'installed': {label:'INSTALLED',bg:'var(--amber-dim)', color:'var(--amber)', dot:'#d97706'},
+  'arrived':  {label:'ON SITE',  bg:'#ede9fe',          color:'#6d28d9',     dot:'#7c3aed'},
+  'pending':  {label:'PENDING',  bg:'var(--panel)',      color:'var(--text3)', dot:'#9ca3af'},
+};
+const typeCfg = {
+  'Structural':'#0891b2','MEP':'#d97706','Envelope':'#7c3aed','Finishes':'#059669','Mechanical':'#dc2626'
+};
+
+function buildRegistry() {
+  // Reset filters to show all on first load
+  const sf = document.getElementById('regFilter');
+  const sc = document.getElementById('regCat');
+  if(sf && !sf.dataset.init) { sf.value='all'; sf.dataset.init='1'; }
+  if(sc && !sc.dataset.init) { sc.value='all'; sc.dataset.init='1'; }
+  renderRegistry(registryData);
+  // Quick filter buttons
+  const qb = document.getElementById('quickBtns');
+  if(qb && !qb.dataset.built) {
+    qb.dataset.built='1';
+    ['approved','inspected','installed','arrived','pending'].forEach(s=>{
+      const sc = statusCfg[s];
+      const btn = document.createElement('button');
+      btn.style.cssText=`display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--panel);color:var(--text2);cursor:pointer;font-family:var(--mono);font-size:10px;text-align:left;width:100%`;
+      btn.innerHTML=`<span style="width:8px;height:8px;border-radius:50%;background:${sc.dot};display:inline-block;flex-shrink:0"></span>${sc.label} (${registryData.filter(r=>r[8]===s).length})`;
+      btn.onclick=()=>{document.getElementById('regFilter').value=s;filterRegistry();};
+      qb.appendChild(btn);
+    });
+  }
+  // Recent
+  const rc = document.getElementById('recentComponents');
+  if(rc && !rc.dataset.built) {
+    rc.dataset.built='1';
+    registryData.filter(r=>r[7]).slice(0,8).forEach(r=>{
+      const d=document.createElement('div');
+      d.style.cssText='padding:6px 8px;border-radius:5px;cursor:pointer;border:1px solid var(--border);background:var(--panel);margin-bottom:4px';
+      d.innerHTML=`<div style="font-family:var(--mono);font-size:9px;color:var(--amber)">${r[0]}</div><div style="font-size:11px;color:var(--text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${r[1]}</div>`;
+      d.onclick=()=>showDetail(r);
+      rc.appendChild(d);
+    });
+  }
+}
+
+function renderRegistry(data) {
+  const body = document.getElementById('regBody');
+  const count = document.getElementById('regCount');
+  if(!body) return;
+  if(count) count.textContent = data.length + ' items';
+  const rows = data.map((r,i) => {
+    const sc = statusCfg[r[8]] || statusCfg['pending'];
+    const tc = typeCfg[r[2]] || '#888780';
+    const idx = registryData.indexOf(r);
+    const tr = document.createElement('tr');
+    tr.dataset.idx = idx;
+    tr.style.cssText = 'border-bottom:1px solid var(--border);cursor:pointer';
+    tr.innerHTML =
+      `<td style="padding:8px 12px;font-family:var(--mono);font-size:10px;color:var(--amber);font-weight:700">${r[0]}</td>` +
+      `<td style="padding:8px 12px;font-size:11px;color:var(--text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px">${r[1]}</td>` +
+      `<td style="padding:8px 12px"><span style="font-size:9px;font-family:var(--mono);color:${tc};padding:2px 6px;border-radius:3px;border:1px solid ${tc}">${r[2]}</span></td>` +
+      `<td style="padding:8px 12px;font-size:10px;color:var(--text2);font-family:var(--mono)">${r[3]}</td>` +
+      `<td style="padding:8px 12px;text-align:center;color:${r[6]?'var(--green)':'var(--text3)'}">${r[6]?'✓':'–'}</td>` +
+      `<td style="padding:8px 12px;text-align:center;color:${r[7]?'var(--green)':'var(--text3)'}">${r[7]?'✓':'–'}</td>` +
+      `<td style="padding:8px 12px"><span style="font-size:9px;font-family:var(--mono);color:${sc.color};background:${sc.bg};padding:2px 7px;border-radius:3px;font-weight:700">${sc.label}</span></td>`;
+    tr.addEventListener('mouseover',()=>tr.style.background='var(--panel)');
+    tr.addEventListener('mouseout',()=>tr.style.background='');
+    tr.addEventListener('click',()=>showDetail(registryData[parseInt(tr.dataset.idx)]));
+    return tr;
+  });
+  body.innerHTML = '';
+  rows.forEach(r=>body.appendChild(r));
+}
+
+function showDetail(r) {
+  if(!r) return;
+  const sc = statusCfg[r[8]] || statusCfg['pending'];
+  document.getElementById('detailRfid').textContent = r[0];
+  document.getElementById('detailBody').innerHTML = `
+    <div style="margin-bottom:14px">
+      <div style="font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px">${r[1]}</div>
+      <span style="font-size:9px;font-family:var(--mono);color:${sc.color};background:${sc.bg};padding:3px 8px;border-radius:3px;font-weight:700">${sc.label}</span>
+    </div>
+    ${[
+      ['Type',r[2]],['Floor',r[3]],['Grid Ref',r[4]],['Supplier',r[5]],
+      ['Installed',r[6]?'Yes':'No'],['Inspected',r[7]?'Yes':'No'],
+      ['Robot',r[9]],['Employee',r[10]],['Scan Date',r[11]],['Notes',r[12]]
+    ].map(([k,v])=>`
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:10px;font-family:var(--mono);color:var(--text3);letter-spacing:.5px">${k.toUpperCase()}</span>
+        <span style="font-size:11px;color:var(--text);text-align:right;max-width:65%">${v}</span>
+      </div>`).join('')}
+    <button data-rfid="${r[0]}" id="askAiBtn" style="width:100%;margin-top:14px;padding:10px;background:var(--amber);color:#fff;border:none;border-radius:6px;font-family:var(--mono);font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.5px">ASK AI ABOUT THIS COMPONENT &#8594;</button>`;
+  const askBtn = document.getElementById('askAiBtn');
+  if(askBtn) askBtn.addEventListener('click',()=>askAbout(r[0],r[1],r[10]));
+}
+
+function filterRegistry() {
+  const q = (document.getElementById('regSearch')?.value||'').toLowerCase();
+  const s = document.getElementById('regFilter')?.value||'all';
+  const c = document.getElementById('regCat')?.value||'all';
+  const filtered = registryData.filter(r=>
+    (s==='all'||r[8]===s) &&
+    (c==='all'||r[2]===c) &&
+    (!q||(r[0]+r[1]+r[3]+r[10]).toLowerCase().includes(q))
+  );
+  renderRegistry(filtered);
+}
+
+// ==================== AI ASSISTANT ====================
+const COMPONENT_DB = registryData.reduce((acc,r)=>{acc[r[0]]=r;return acc;},{});
+
+function askAbout(rfid, name, employee) {
+  // Switch to assistant tab
+  document.querySelectorAll('.nav-item').forEach(i=>{
+    if(i.dataset.page==='assistant'){nav(i);}
+  });
+  setTimeout(()=>{
+    const input = document.getElementById('chatInput');
+    if(input) {
+      input.value = `Tell me everything about component ${rfid} — ${name}. Include installation details, who handled it, robot scans and inspection results.`;
+      sendChat();
+    }
+  }, 100);
+}
+
+// Build a context string about all components for the AI
+function buildSiteContext() {
+  return `You are a Site Intelligence Assistant for the University Building — Weimar construction project. 
+You have access to the following building component registry data:
+
+${registryData.map(r=>`RFID: ${r[0]} | Name: ${r[1]} | Type: ${r[2]} | Floor: ${r[3]} | Grid: ${r[4]} | Supplier: ${r[5]} | Installed: ${r[6]?'Yes':'No'} | Inspected: ${r[7]?'Yes':'No'} | Status: ${r[8].toUpperCase()} | Robot: ${r[9]} | Employee: ${r[10]} | Scan Date: ${r[11]} | Notes: ${r[12]}`).join('\n')}
+
+Project details:
+- Project: University Building — Weimar
+- Floors: 3 + Roof
+- Robots on site: R01, R02, R03
+- Key employees: Marco Fischer (Structural lead), Lena Braun (Structural), Stefan Koch (Structural/MEP), Anna Weber (MEP), Thomas Müller (Plumbing), Julia Schneider (Electrical), Paul Wagner (Envelope)
+
+Answer questions about components, RFIDs, employees, robots, inspections and installation status. Be concise and professional. Format your answers clearly using the data above.`;
+}
+
+let chatHistory = [];
+
+async function sendChat() {
+  const input = document.getElementById('chatInput');
+  const btn = document.getElementById('sendBtn');
+  const messages = document.getElementById('chatMessages');
+  const text = input.value.trim();
+  if(!text) return;
+
+  // Add user message
+  input.value = '';
+  btn.disabled = true;
+  btn.textContent = '...';
+
+  const userBubble = document.createElement('div');
+  userBubble.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;align-items:flex-start';
+  userBubble.innerHTML = `<div style="background:var(--amber);color:#fff;border-radius:12px 0 12px 12px;padding:10px 14px;max-width:75%;font-size:12px;line-height:1.6">${text}</div>`;
+  messages.appendChild(userBubble);
+  messages.scrollTop = messages.scrollHeight;
+
+  // Thinking bubble
+  const thinkBubble = document.createElement('div');
+  thinkBubble.style.cssText = 'display:flex;gap:10px;align-items:flex-start';
+  thinkBubble.innerHTML = `
+    <div style="width:28px;height:28px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px">
+      <svg width="13" height="13" fill="none" stroke="white" viewBox="0 0 24 24" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/></svg>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:0 12px 12px 12px;padding:12px 16px;font-size:12px;color:var(--text3);font-family:var(--mono)">Querying site database...</div>`;
+  messages.appendChild(thinkBubble);
+  messages.scrollTop = messages.scrollHeight;
+
+  chatHistory.push({role:'user', content: text});
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:1000,
+        system: buildSiteContext(),
+        messages: chatHistory
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || 'Sorry, I could not retrieve that information right now.';
+    chatHistory.push({role:'assistant', content: reply});
+
+    thinkBubble.querySelector('div:last-child').style.color = 'var(--text)';
+    thinkBubble.querySelector('div:last-child').style.fontFamily = 'var(--sans)';
+    thinkBubble.querySelector('div:last-child').innerHTML = reply.replace(/\n/g,'<br>').replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  } catch(e) {
+    thinkBubble.querySelector('div:last-child').textContent = 'Connection error. Please check your network and try again.';
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'SEND';
+  messages.scrollTop = messages.scrollHeight;
+}
+
+// Build registry on load
+buildRegistry();
+
+// ── Cover page module navigation ──
+// Reads the target tab stored by the cover page before navigating here
+(function(){
+  var pg = sessionStorage.getItem('goto');
+  if(!pg) return;
+  sessionStorage.removeItem('goto');
+  var item = document.querySelector('.nav-item[data-page="' + pg + '"]');
+  if(item) nav(item);
+})();
+</script>
+</body>
+</html>
